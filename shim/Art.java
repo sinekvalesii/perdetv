@@ -1,0 +1,4 @@
+import com.selcukyus.perde.ui.*; import android.graphics.Canvas; import android.graphics.Typeface; import java.awt.*; import java.awt.image.*; import java.io.*;
+public class Art { static void a(String f,int w,int h,float size,float y,String t)throws Exception{ BufferedImage i=new BufferedImage(w,h,1);Graphics2D g=i.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+ Canvas c=new Canvas(g); G.curtain(c); G.text(c,t,w/2f,y,size,true,G.TEXT,1); float tw=G.width(t,size,true); javax.imageio.ImageIO.write(i,"png",new File(f)); }
+ public static void main(String[] x)throws Exception{ G.mid=G.bold=new Typeface(Font.createFont(0,new File("app/assets/b.ttf"))); a("app/res/drawable-nodpi/banner.png",320,180,76,108,"Perde"); a("app/res/mipmap-xhdpi/icon.png",192,192,140,140,"P"); }}

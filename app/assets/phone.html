@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Perde TV</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none;background:#000}
+body{color:#f5f5f7;font:600 17px/1.2 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:14px;max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{border:0;color:inherit;font:inherit;background:#1c1c1e;touch-action:none;padding:0}button:active{background:#48484a}
+#st{align-self:center;max-width:100%;height:32px;padding:0 14px;border-radius:16px;background:#1c1c1e;display:flex;align-items:center;gap:8px;font-size:14px}
+#st i{flex:none;width:8px;height:8px;border-radius:4px;background:#8e8e93}#st.ok i{background:#30d158}#st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+form{display:flex;gap:10px}input{flex:1;min-width:0;height:48px;border:0;outline:0;border-radius:24px;background:#1c1c1e;color:#f5f5f7;font:400 17px -apple-system,system-ui,sans-serif;padding:0 20px;user-select:text;-webkit-user-select:text}
+input::placeholder{color:#98989f}input:focus{box-shadow:0 0 0 2px #0a84ff}#go{height:48px;padding:0 20px;border-radius:24px;background:#f5f5f7;color:#000}#go:active{background:#c7c7cc}
+#seg{align-self:center;display:flex;background:#1c1c1e;border-radius:18px;padding:3px}#seg button{height:32px;padding:0 20px;border-radius:15px;font-size:14px;background:none;color:#aeaeb2}#seg button[aria-pressed=true]{background:#545458;color:#fff}
+#area{flex:1;min-height:190px;display:flex;align-items:center;justify-content:center}
+#pad{width:100%;height:100%;border-radius:36px;background:#1c1c1e;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:#98989f;font-weight:400;font-size:14px;line-height:1.45;padding:22px;touch-action:none}#pad.on{background:#242426}
+#ring{position:relative;height:100%;max-height:300px;aspect-ratio:1;border-radius:50%;background:#1c1c1e;overflow:hidden}
+#ring button{position:absolute;background:none;display:flex;align-items:center;justify-content:center}#ring button:active{background:#3a3a3c}
+#ring .u{left:25%;right:25%;top:0;height:29%}#ring .d{left:25%;right:25%;bottom:0;height:29%}#ring .l{top:25%;bottom:25%;left:0;width:29%}#ring .r{top:25%;bottom:25%;right:0;width:29%}
+#ring .c{inset:29%;border-radius:50%;background:#3a3a3c;font-size:18px}#ring .c:active{background:#636366}
+#vid{height:50px;border-radius:25px;background:#0a6fe0;color:#fff}#vid:active{background:#0858b3}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}.k div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#aeaeb2}
+.k button{width:60px;height:60px;border-radius:30px;color:#f5f5f7;display:flex;align-items:center;justify-content:center;font-size:15px;background:#2c2c2e}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(max-height:700px){.k button{width:50px;height:50px}.k{gap:8px}body{gap:10px}}
+#gp{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));z-index:5}
+#gp .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#gp .top button{height:44px;padding:0 20px;border-radius:22px;background:#2c2c2e}#who{font-size:18px}
+#gp .play{flex:1;display:flex;gap:14px;min-height:0}#st2{flex:1.25;border-radius:32px;background:#1c1c1e;position:relative;touch-action:none;overflow:hidden}
+#st2 p{position:absolute;left:12px;right:12px;bottom:18px;text-align:center;color:#98989f;font-weight:400;font-size:14px;pointer-events:none}#nub{position:absolute;left:50%;top:45%;width:84px;height:84px;margin:-42px;border-radius:42px;background:#f5f5f7;pointer-events:none}
+#st2:before{content:"";position:absolute;left:12%;right:12%;top:45%;height:6px;margin-top:-3px;border-radius:3px;background:#48484a}
+#gb{flex:1;display:flex;flex-direction:column;gap:14px}#gb button{flex:1;border-radius:32px;font-size:22px;touch-action:none}#go2{background:#0b8f83;flex:1.6!important}#go2.on{background:#12c4b3;color:#000}#br{background:#8e1f1c}#br.on{background:#ff5a52;color:#000}
+#mic{flex:none;width:48px;height:48px;border-radius:24px;background:#2c2c2e;display:flex;align-items:center;justify-content:center}#mic:active{background:#48484a}
+#vs{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center}
+#vs .sh{width:100%;max-width:480px;background:#1c1c1e;border-radius:0 0 28px 28px;padding:calc(14px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:14px}
+#vs .vh{display:flex;align-items:center;justify-content:space-between}#vs .vh b{font-size:19px}#vx{height:36px;padding:0 16px;border-radius:18px;background:#2c2c2e;font-size:15px}
+.vm{align-self:center;width:76px;height:76px;border-radius:38px;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center}.vm svg{width:34px;height:34px}.vm.on{background:#ff453a;box-shadow:0 0 0 8px rgba(255,69,58,.25)}
+#vhint{text-align:center;color:#aeaeb2;font-weight:500;font-size:15px}#vgo{height:48px;padding:0 20px;border-radius:24px;background:#0a84ff;color:#fff}#vgo:active{background:#0866cc}
+#vex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ex{height:36px;padding:0 14px;border-radius:18px;background:#2c2c2e;font-size:14px;font-weight:500;color:#e5e5ea}.ex:active{background:#48484a}
+#tt{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:20px;background:#2c2c2e;color:#f5f5f7;font-size:14px;z-index:40;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style></head><body>
+<div id="st"><i></i><span>Bağlanıyor</span></div>
+<form id="f"><input id="t" placeholder="Ara veya adres yaz" aria-label="Ara veya adres yaz" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><button type="button" id="mic" aria-label="Sesli komut"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button id="go">Aç</button></form>
+<div id="vs" hidden role="dialog" aria-modal="true" aria-labelledby="vtl"><div class="sh"><div class="vh"><b id="vtl">Sesli komut</b><button type="button" id="vx">Vazgeç</button></div><div id="vmic" class="vm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div><p id="vhint">Klavyedeki mikrofona dokun ve konuş</p><form id="vf"><input id="vt" placeholder="Örn: TRT 1'i aç" aria-label="Sesli komut" autocomplete="off" enterkeyhint="send"><button id="vgo">Gönder</button></form><div id="vex"><button type="button" class="ex"></button><button type="button" class="ex"></button><button type="button" class="ex"></button><button type="button" class="ex"></button><button type="button" class="ex"></button></div></div></div><div id="tt" hidden></div>
+<div id="seg"><button type="button" data-m="pad" aria-pressed="true">Dokunmatik</button><button type="button" data-m="ring" aria-pressed="false">Tuşlar</button></div>
+<div id="area"><div id="pad"></div>
+<div id="ring" hidden><button class="u" data-k="up" aria-label="Yukarı"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button class="l" data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="r" data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="d" data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button class="c" data-k="ok">Tamam</button></div></div>
+<button id="vid" data-k="player" hidden>Videoyu hafif oynatıcıda aç</button>
+<div class="k">
+<div><button data-k="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>Geri</div>
+<div><button data-k="home" aria-label="Ana ekran"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>Ana ekran</div>
+<div><button data-k="play" aria-label="Oynat veya duraklat"><svg viewBox="0 0 24 24"><path d="M4 5l9 7-9 7zM17 5v14M21 5v14"/></svg></button>Oynat</div>
+<div><button data-k="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>Menü</div>
+<div id="rw"><button data-k="rew" aria-label="10 saniye geri">−10</button>Geri sar</div>
+<div id="fw"><button data-k="ff" aria-label="10 saniye ileri">+10</button>İleri sar</div>
+<div id="cd" hidden><button data-k="chdown" aria-label="Önceki kanal"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>Kanal −</div>
+<div id="cu" hidden><button data-k="chup" aria-label="Sonraki kanal"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>Kanal +</div>
+<div><button data-k="voldown" aria-label="Sesi kıs"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM17 12h5"/></svg></button>Ses kıs</div>
+<div><button data-k="volup" aria-label="Sesi aç"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM17 12h5M19.5 9.5v5"/></svg></button>Ses aç</div>
+</div>
+<div id="gp" hidden><div class="top"><button data-k="back">Çık</button><span id="who"></span><button data-k="ok">Tamam</button></div>
+<div class="play"><div id="st2"><div id="nub"></div><p>Dokun ve sağa sola kaydır</p></div><div id="gb"><button id="go2">Nitro</button><button id="br">Fren</button></div></div></div>
+<script>
+(function(){
+var EN={'Sesli komut':'Voice command','Vazgeç':'Cancel','Klavyedeki mikrofona dokun ve konuş':'Tap the microphone on the keyboard and speak','Dinliyorum…':'Listening…','TV\'ye gönderildi':'Sent to TV',"Örn: TRT 1'i aç":'E.g. open TRT 1','Çık':'Exit','Nitro':'Nitro','Fren':'Brake','Fırlat':'Launch','Dokun ve sağa sola kaydır':'Touch and slide left or right','Oyuncu':'Player','Yarış':'Race','Sırada bekle':'Two players already','Kanal −':'Channel −','Kanal +':'Channel +','Önceki kanal':'Previous channel','Sonraki kanal':'Next channel','Aç':'Open','Gönder':'Send','Dokunmatik':'Touch','Tuşlar':'Buttons','Tamam':'OK','Videoyu hafif oynatıcıda aç':'Open video in light player','Geri':'Back','Ana ekran':'Home','Oynat':'Play','Menü':'Menu','Geri sar':'Rewind','İleri sar':'Forward','Ses kıs':'Vol down','Ses aç':'Vol up','Yukarı':'Up','Aşağı':'Down','Sol':'Left','Sağ':'Right','Oynat veya duraklat':'Play or pause','10 saniye geri':'10 seconds back','10 saniye ileri':'10 seconds forward','Sesi kıs':'Volume down','Sesi aç':'Volume up','Ara veya adres yaz':'Search or type an address','TV\'ye yaz':'Type on the TV','TV bağlı':'TV connected','TV ekranındaki kareyi yeniden okut':'Scan the code on the TV again','TV bağlantısı yok. Perde açık mı?':'No connection. Is Perde open on the TV?','Sürükle: imleç. Dokun: tıkla. İki parmak: kaydır. Basılı tut: menü.':'Drag: cursor. Tap: click. Two fingers: scroll. Hold: menu.','Kaydır: gezin. Dokun: seç.':'Swipe: browse. Tap: select.'},en=false;
+function T(s){return en&&EN[s]||s}
+function lang(v){if(v===en)return;en=v;document.documentElement.lang=v?'en':'tr';[].forEach.call(document.querySelectorAll('button,.k div,#st2 p'),function(e){[].forEach.call(e.childNodes,function(n){if(n.nodeType===3&&n.data.trim()){n.o=n.o||n.data;n.data=T(n.o)}});var a=e.getAttribute('aria-label');if(a){e.o=e.o||a;e.setAttribute('aria-label',T(e.o))}})}
+var K=(location.search.match(/[?&]k=([^&]+)/)||[])[1]||'',q=[],busy=false,S={},$=function(i){return document.getElementById(i)},mv={x:0,y:0,s:0},lost=0;
+function txt(e,v){if(e.textContent!==v)e.textContent=v}
+function stat(v,ok){txt($('st').lastChild,T(v));$('st').className=ok?'ok':''}
+function next(){
+  if(busy)return;var c=q.shift();
+  if(!c&&gm&&gd){c=['pad',ID+','+gs+','+(gbk?1:0)+','+(ggo?1:0)];gd=false;gt=Date.now()}
+  if(!c){if(mv.x||mv.y){c=['move',Math.round(mv.x)+','+Math.round(mv.y)];mv.x=mv.y=0}else if(Math.abs(mv.s)>=1){c=['scroll',Math.round(mv.s)];mv.s=0}else return}
+  busy=true;var x=new XMLHttpRequest();x.open('POST','/c');x.timeout=4000;x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+  x.onload=function(){busy=false;if(x.status!==200){q=[];stat('TV ekranındaki kareyi yeniden okut');return}try{show(JSON.parse(x.responseText))}catch(e){}next()};
+  x.onerror=x.ontimeout=function(){busy=false;q=[];mv.x=mv.y=mv.s=0;stat('TV bağlantısı yok. Perde açık mı?')};
+  x.send('k='+K+'&a='+c[0]+'&v='+encodeURIComponent(c[1]==null?'':c[1]));
+}
+var gm='',gs=0,gbk=false,ggo=false,gd=false,gt=0,ID=Math.random().toString(36).slice(2,10);
+function gset(){gd=true;next()}
+function send(a,v){if(q.length>12)return;q.push([a,v]);next()}
+function show(s){
+  lang(!!s.en);  var was=S.kb;S=s;stat(s.title||'TV bağlı',1);var t=$('t');
+  t.placeholder=T(s.kb?'TV\'ye yaz':'Ara veya adres yaz');var ty=s.secret?'password':'text';if(t.type!==ty)t.type=ty;txt($('go'),T(s.kb?'Gönder':'Aç'));vlabels();
+  txt($('pad'),T(s.web?'Sürükle: imleç. Dokun: tıkla. İki parmak: kaydır. Basılı tut: menü.':'Kaydır: gezin. Dokun: seç.'));
+  var g=s.game||'';if(g!==gm){gm=g;$('gp').hidden=!g;gs=0;gbk=ggo=false;$('t').blur();$('br').hidden=g!=='race';$('go2').o='x';if(g)gset()}
+  if(g){txt($('go2'),T(g==='race'?'Nitro':'Fırlat'));var n=(s.pads||[]).indexOf(ID);txt($('who'),g!=='race'?'':n<0?(s.pads&&s.pads.length>1?T('Sırada bekle'):T('Yarış')):T('Oyuncu')+' '+(n+1))}
+  $('vid').hidden=!s.video||s.live;$('rw').hidden=$('fw').hidden=!!s.live;$('cd').hidden=$('cu').hidden=!s.live;if(was&&!s.kb)t.value='';
+}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,tto=0;
+var VX=[["YouTube'da kedi videoları","cat videos on YouTube"],["TRT 1'i aç","open TRT 1"],["Netflix'i aç","open Netflix"],["Sesi kıs","volume down"],["Ana ekran","home"]];
+function vlabels(){txt($('vtl'),T('Sesli komut'));txt($('vx'),T('Vazgeç'));txt($('vgo'),T('Gönder'));$('vt').placeholder=T("Örn: TRT 1'i aç");$('mic').setAttribute('aria-label',T('Sesli komut'));
+  var b=document.querySelectorAll('.ex');for(var i=0;i<b.length;i++)txt(b[i],VX[i][en?1:0]);if(!rec)txt($('vhint'),T('Klavyedeki mikrofona dokun ve konuş'))}
+function toast(m){var e=$('tt');txt(e,m);e.hidden=false;clearTimeout(tto);tto=setTimeout(function(){e.hidden=true},2600)}
+function vstop(){if(rec){var r=rec;rec=null;try{r.abort()}catch(e){}}$('vmic').className='vm'}
+function vclose(){vstop();$('vt').blur();$('vs').hidden=true}
+function vsend(v){v=(v==null?$('vt').value:v).trim();if(!v)return;send('voice',v);vclose();$('vt').value='';toast(T('TV\'ye gönderildi')+': '+v)}
+function vopen(){$('vs').hidden=false;$('vt').value='';$('t').blur();vlabels();
+  if(SR&&window.isSecureContext){try{var r=new SR();r.lang=en?'en-US':'tr-TR';r.interimResults=true;r.maxAlternatives=1;
+    r.onresult=function(e){var x=e.results[e.results.length-1];$('vt').value=x[0].transcript;if(x.isFinal&&rec===r)vsend()};
+    r.onerror=r.onend=function(){if(rec===r){rec=null;$('vmic').className='vm';txt($('vhint'),T('Klavyedeki mikrofona dokun ve konuş'))}};
+    r.start();rec=r;$('vmic').className='vm on';txt($('vhint'),T('Dinliyorum…'));return}catch(e){rec=null}}
+  $('vt').focus()}
+$('mic').onclick=vopen;$('vx').onclick=vclose;function vbd(e){if(e.target===$('vs')){e.preventDefault();vclose()}}$('vs').addEventListener('click',vbd);$('vs').addEventListener('touchend',vbd);
+$('vmic').onclick=function(){if(rec)vstop();else $('vt').focus()};
+[].forEach.call(document.querySelectorAll('.ex'),function(b){b.onclick=function(){vsend(b.textContent)}});
+$('vf').onsubmit=function(e){e.preventDefault();vsend()};
+$('f').onsubmit=function(e){e.preventDefault();var v=$('t').value;if(!v.trim())return;send('text',v);$('t').value='';$('t').blur()};
+$('t').oninput=function(){if(!S.kb)return;for(var i=q.length;i--;)if(q[i][0]==='type')q.splice(i,1);send('type',$('t').value)};
+function mode(m){$('pad').hidden=m!=='pad';$('ring').hidden=m!=='ring';[].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});try{localStorage.m=m}catch(e){}}
+[].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.onclick=function(){mode(b.getAttribute('data-m'))}});try{if(localStorage.m==='ring')mode('ring')}catch(e){}
+var rep=0,hold=0;function end(){clearTimeout(rep);clearInterval(rep);rep=0}
+[].forEach.call(document.querySelectorAll('[data-k]'),function(b){var k=b.getAttribute('data-k'),dn=false;
+  b.addEventListener('pointerdown',function(e){e.preventDefault();end();
+    if(k==='ok'){dn=true;hold=setTimeout(function(){if(dn){dn=false;send('key','hold')}},550);return}
+    send('key',k);if(/^(up|down|left|right|vol.*)$/.test(k))rep=setTimeout(function(){rep=setInterval(function(){if(q.length<2)send('key',k)},130)},380)});
+  b.addEventListener('pointerup',function(){end();clearTimeout(hold);if(dn){dn=false;send('key','ok')}});
+  ['pointercancel','pointerleave'].forEach(function(n){b.addEventListener(n,function(){end();clearTimeout(hold);dn=false})});b.addEventListener('contextmenu',function(e){e.preventDefault()})});
+var P=$('pad'),a=null,ph=0;
+function mid(e){var x=0,y=0,n=e.touches.length,i;for(i=0;i<n;i++){x+=e.touches[i].clientX;y+=e.touches[i].clientY}return{x:x/n,y:y/n,n:n}}
+function drop(){clearTimeout(ph);a=null;P.className=''}
+P.addEventListener('touchstart',function(e){e.preventDefault();var m=mid(e);clearTimeout(ph);a={x:m.x,y:m.y,n:Math.max(m.n,a?a.n:0),d:a?a.d:0,ax:0,ay:0};P.className='on';ph=setTimeout(function(){if(a&&a.d<8&&a.n===1){a.d=99;send('key','hold')}},550)},{passive:false});
+P.addEventListener('touchmove',function(e){e.preventDefault();if(!a)return;var m=mid(e),dx=m.x-a.x,dy=m.y-a.y;a.x=m.x;a.y=m.y;a.d+=Math.abs(dx)+Math.abs(dy);if(a.d<8)return;clearTimeout(ph);
+  if(S.web){if(m.n>1)mv.s-=dy*2.6;else{var g=1.7+Math.min(2.6,(Math.abs(dx)+Math.abs(dy))*.12);mv.x+=dx*g;mv.y+=dy*g}next()}
+  else{a.ax+=dx;a.ay+=dy;if(Math.abs(a.ax)>46&&Math.abs(a.ax)>Math.abs(a.ay)){send('key',a.ax>0?'right':'left');a.ax=a.ay=0}else if(Math.abs(a.ay)>46){send('key',a.ay>0?'down':'up');a.ax=a.ay=0}}
+},{passive:false});
+P.addEventListener('touchend',function(e){e.preventDefault();if(!a)return;if(e.touches.length){var m=mid(e);a.x=m.x;a.y=m.y;return}if(a.d<8)send('key',a.n>1?'back':'ok');drop()},{passive:false});
+P.addEventListener('touchcancel',drop);
+(function(){var Z=$('st2'),N=$('nub'),id=null,x0=0;
+  function put(v){v=Math.max(-100,Math.min(100,Math.round(v)));if(v===gs)return;gs=v;N.style.transform='translateX('+(v*Z.clientWidth*.0032)+'px)';gset()}
+  function find(l){for(var i=0;i<l.length;i++)if(l[i].identifier===id)return l[i]}
+  Z.addEventListener('touchstart',function(e){e.preventDefault();var t=e.changedTouches[0];id=t.identifier;x0=t.clientX},{passive:false});
+  Z.addEventListener('touchmove',function(e){e.preventDefault();var t=find(e.touches);if(t){var d=t.clientX-x0,m=62;if(d>m)x0=t.clientX-m;if(d<-m)x0=t.clientX+m;put((t.clientX-x0)/m*100)}},{passive:false});
+  ['touchend','touchcancel'].forEach(function(n){Z.addEventListener(n,function(e){e.preventDefault();if(find(e.changedTouches)){id=null;put(0)}},{passive:false})});
+  function btn(b,f){b.addEventListener('touchstart',function(e){e.preventDefault();b.className='on';f(true);gset()},{passive:false});['touchend','touchcancel'].forEach(function(n){b.addEventListener(n,function(e){e.preventDefault();b.className='';f(false);gset()},{passive:false})})}
+  btn($('go2'),function(v){ggo=v});btn($('br'),function(v){gbk=v});
+  setInterval(function(){if(gm&&!document.hidden&&Date.now()-gt>500)gset()},250)})();
+send('hello');setInterval(function(){if(!busy&&!document.hidden)send('ping')},1500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)send('ping')});
+})();
+</script>
+</body></html>

@@ -1,8 +1,48 @@
-# Perde
+# Perde TV
 
-Android televizyonlar için reklamsız, hafif tarayıcı ve video uygulaması.
+Ağır tarayıcıların takıldığı Android televizyonlar için hafif, reklamsız tarayıcı ve video uygulaması. Samsung ve LG için tarayıcıda açılan Perde TV Web sürümü de bu depodadır.
 
-- Site: https://sinekvalesii.github.io/perdetv/
-- İndir: [Perde-1.3.apk](Perde-1.3.apk) · Android 5.0 ve üzeri
+**İndir:** [sinekvalesii.github.io/selcukyus/perde](https://sinekvalesii.github.io/selcukyus/perde/)
 
-Yapım: selcukyus
+Kaynak kodu, uygulamanın ne yaptığını herkes kendisi görebilsin diye açıktır.
+
+## Gizlilik: Perde TV nereye bağlanır?
+
+Perde TV'de hesap, reklam, analitik ya da kullanım takibi yoktur. Uygulamanın kendisi yalnızca şu adreslere bağlanır:
+
+| Ne için | Adres | Giden bilgi |
+|---|---|---|
+| Güncelleme kontrolü (en fazla 6 saatte bir) | `sinekvalesii.github.io/selcukyus/perde/version.json` | Yalnızca standart istek (IP, `Perde/<sürüm>`) |
+| Site kutularındaki logolar | `www.google.com/s2/favicons` | Kutudaki sitenin alan adı |
+| Radyo listesi | `*.api.radio-browser.info` | Seçilen radyo grubu |
+| Canlı TV listesi | Kullanıcının kendi girdiği M3U / Xtream adresi | Kullanıcının verdiği adres |
+
+Bunların dışında yalnızca kullanıcının açtığı siteler açılır. Sitelere yazılan şifreler doğrudan o sitelere (örneğin YouTube için Google'a) gider. Perde TV şifreleri okumaz, saklamaz, hiçbir yere göndermez.
+
+- `app/assets/page.js` ve `app/assets/yt.js` sayfalara eklenir: reklam öğelerini gizler, videoyu bulur, YouTube kalitesini ayarlar. Bu betikler dışarıya istek atmaz; yalnızca uygulamayla konuşur.
+- Reklam engelleme listesi [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (MIT) kaynaklıdır ve cihazda çalışır.
+- Telefon kumandası yalnızca yerel Wi-Fi ağında, TV'nin ürettiği rastgele bir anahtarla çalışır; internete çıkmaz.
+- Xtream şifresi yalnızca TV'de saklanır, ekranda gizlenir.
+
+## Klasörler
+
+- `app/`: Android uygulaması (Java, Android 5.0+, ek kütüphane yok)
+- `web/`: Samsung, LG ve diğer akıllı TV'ler için Perde TV Web (tek HTML, ES5)
+- `shim/`: Arayüzü bilgisayarda çizip test etmek için masaüstü taklit katmanı
+- `tools/`: Derleme ve test betikleri
+
+## Derleme
+
+Android SDK araçları (aapt, d8/dx, zipalign, apksigner) ve JDK gerekir.
+
+```sh
+export PERDE_KS=~/perde.jks PERDE_KS_PASS='kendi-sifren'
+bash tools/build.sh      # Perde.apk üretir
+bash tools/preview.sh    # Arayüz testleri ve ekran görüntüleri (out/)
+```
+
+Resmi sürümler yapımcının anahtarıyla imzalanır; kendi derlediğin APK farklı imzalı olur ve resmi sürümün üzerine kurulmaz.
+
+## Yapımcı
+
+selcukyus · [sinekvalesii.github.io/selcukyus](https://sinekvalesii.github.io/selcukyus/)

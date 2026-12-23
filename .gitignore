@@ -1,0 +1,7 @@
+*.jks
+*.keystore
+*.apk
+*.idsig
+build/
+out/
+data/
