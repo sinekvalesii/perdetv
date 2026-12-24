@@ -30,7 +30,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         + "text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scroll-behavior:auto!important}";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    static final String VER = "2.0";
+    static final String VER = "2.0.1";
     private Updater updater;
     private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (updater != null) updater.result(i); } };
     private final Blocker blocker = new Blocker();
@@ -1161,9 +1161,20 @@ public final class MainActivity extends Activity implements Screen.Host {
     /** Kumandanin kendi fare modu veya USB fare: sistem imleci gorunur, bizimki gizlenir. */
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (e.isFromSource(InputDevice.SOURCE_MOUSE) && cursor.getVisibility() == View.VISIBLE) cursor.setVisibility(View.GONE);
+        if (Build.VERSION.SDK_INT >= 23 && e.isFromSource(InputDevice.SOURCE_MOUSE) && (e.getActionMasked() == MotionEvent.ACTION_BUTTON_PRESS || e.getActionMasked() == MotionEvent.ACTION_BUTTON_RELEASE) && e.getActionButton() == MotionEvent.BUTTON_SECONDARY) return true;
         return super.dispatchGenericMotionEvent(e);
     }
+    private boolean rightDown;
+    /** Fare sag tusu: bir onceki ekrana doner. Sayfadaki yazi kutulari Perde TV klavyesiyle acildigi icin catisma olmaz. */
+    private boolean rightClick(MotionEvent e) {
+        boolean sec = (e.getButtonState() & MotionEvent.BUTTON_SECONDARY) != 0;
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN && sec) { rightDown = true; tap(KeyEvent.KEYCODE_BACK); return true; }
+        if (rightDown) { if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) rightDown = false; return true; }
+        return false;
+    }
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (e.isFromSource(InputDevice.SOURCE_MOUSE) && rightClick(e)) return true;
         if (view.top() == null && webMode) {
             lastClick = SystemClock.uptimeMillis();
             if (e.getAction() == MotionEvent.ACTION_UP && !yt && custom == null) { cx = e.getX(); cy = e.getY(); ui.postDelayed(new Runnable() { public void run() { checkInput(); } }, 420); }

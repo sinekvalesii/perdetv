@@ -63,7 +63,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 (function () {
 "use strict";
-var VER = "2.0", PIN = "https://sinekvalesii.github.io/selcukyus/";
+var VER = "2.0.1", PIN = "https://sinekvalesii.github.io/selcukyus/";
 var stage = document.getElementById("stage"), scr = document.getElementById("scr");
 
 // --------------------------------------------------------------- kayit
@@ -221,14 +221,28 @@ function move(dir) {
     if (s < bs) { bs = s; best = l[i]; }
   }
   if (best) setFocus(best);
+  else if (dir === "L" && stack.length > 1) back();
 }
 
 // --------------------------------------------------------------- ekran yonetimi
 var stack = [], cur = null;
 function go(name, arg) { stack.push({ n: name, a: arg }); try { history.pushState({ d: stack.length }, ""); } catch (e) {} show(); }
-function back() { if (stack.length > 1 && location.protocol === "file:") { pop(); return; } if (stack.length > 1) { try { history.back(); } catch (e) { pop(); } } }
+/* Geri dogrudan bir ekran geri gider; tarayici gecmisi yalnizca esitlenir. Boylece gecmisi yutan TV tarayicilarinda (Samsung) takilmaz. */
+var skipPop = 0, skipT = null, lastBack = 0;
+function back() {
+  if (stack.length <= 1) return false;
+  lastBack = new Date().getTime(); pop();
+  if (location.protocol !== "file:") { skipPop++; clearTimeout(skipT); skipT = setTimeout(function () { skipPop = 0; }, 800); try { history.back(); } catch (e) { skipPop = 0; } }
+  return true;
+}
 function pop() { if (stack.length > 1) { stack.pop(); show(); } }
-window.addEventListener("popstate", function () { pop(); });
+window.addEventListener("popstate", function () { if (skipPop > 0) { skipPop--; return; } if (new Date().getTime() - lastBack < 500) return; pop(); });
+/* Ana ekranda Geri: uygulamadan cik (LG uygulamasi, Samsung) ya da tarayiciya birak */
+function exitApp() {
+  try { if (window.webOS && window.webOS.platformBack) { window.webOS.platformBack(); return true; } } catch (e) {}
+  try { if (window.tizen && window.tizen.application) { window.tizen.application.getCurrentApplication().exit(); return true; } } catch (e) {}
+  return false;
+}
 function show(keep) {
   if (cur && cur.leave) cur.leave();
   var top = stack[stack.length - 1], fid = keep && focusEl ? focusEl.getAttribute("data-id") : null;
@@ -919,7 +933,12 @@ function isBack(k) { return k === 27 || k === 461 || k === 10009 || k === 8; }
 document.addEventListener("keydown", function (e) {
   var k = e.keyCode, d = KEY[k], inInput = document.activeElement && document.activeElement.tagName === "INPUT";
   if (game && d) { e.preventDefault(); game.key(GK[d], true); return; }
-  if (isBack(k)) { if (k === 8 && inInput) return; if (k === 461 || k === 10009 || k === 27 || k === 8) { e.preventDefault(); back(); } return; }
+  if (isBack(k)) {
+    if (k === 8 && inInput) return;
+    if (stack.length > 1) { e.preventDefault(); back(); }
+    else if (exitApp()) e.preventDefault();
+    return;
+  }
   if (k >= 48 && k <= 57 && cur && cur.digit) { cur.digit(k - 48); return; }
   if (k === 413 && station) { stopRadio(); redraw(); return; }
   if (!d) return;
@@ -932,6 +951,10 @@ document.addEventListener("keydown", function (e) {
   }
   move(d);
 });
+/* Fare: sag tus ve yan "geri" tusu bir onceki ekrana doner (yazi kutusunda degilse) */
+function typing(t) { return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"); }
+document.addEventListener("contextmenu", function (e) { if (typing(e.target)) return; e.preventDefault(); back(); });
+document.addEventListener("mouseup", function (e) { if (e.button === 3 && !typing(e.target)) { e.preventDefault(); back(); } });
 document.addEventListener("keyup", function (e) {
   var d = KEY[e.keyCode];
   if (game && d) { e.preventDefault(); game.key(GK[d], false); return; }
