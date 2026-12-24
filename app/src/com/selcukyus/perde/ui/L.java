@@ -9,6 +9,8 @@ public final class L {
     public static String t(String s) { if (!en) return s; String r = M.get(s); return r == null ? s : r; }
     public static String f(String s, Object... a) { return String.format(loc(), t(s), a); }
     static { String[] d = {
+        "Senin eklediğin liste", "Your own list", "Uygulama kuruldu", "App installed", "Kurulmadı. TV'deki sürüm farklı imzalı, önce onu kaldır", "Not installed. The version on the TV is signed differently, remove it first",
+        "Kurulmadı. TV'de yeterli boş alan yok", "Not installed. Not enough free space on the TV", "Bu uygulama bu televizyonla uyumlu değil", "This app isn't compatible with this TV",
         "Listem", "My list", "Canlı TV listesi", "Live TV list", "Ekle", "Add", "%d kanal", "%d channels", "Kanalları aç", "Open channels", "M3U adresi ekle", "Add M3U address", "Xtream hesabı ekle", "Add Xtream account",
         "Listeyi yenile", "Refresh list", "Listeyi kaldır", "Remove list", "Kendi M3U ya da Xtream listeni ekle. Kanallar Canlı TV'de Listem sekmesinde görünür", "Add your own M3U or Xtream list. Channels appear in Live TV under My list",
         "M3U liste adresi (http ile başlar)", "M3U list address (starts with http)", "Xtream sunucu adresi, örneğin http://sunucu.com:8080", "Xtream server, e.g. http://server.com:8080", "Xtream kullanıcı adı", "Xtream username", "Xtream şifresi", "Xtream password",
@@ -32,8 +34,8 @@ public final class L {
         "İndiriliyor: %s. Android/data/com.selcukyus.perde klasörüne kaydedilecek", "Downloading %s to Android/data/com.selcukyus.perde", "Dosya indirilemedi", "Couldn't download the file",
         "TV açılınca aç", "Open at TV start", "Açık: TV açılınca Perde TV başlar", "On: Perde TV starts with the TV", "Kapalı: TV açılınca Perde TV başlasın", "Off: start Perde TV with the TV",
         "TV açılınca Perde TV başlayacak", "Perde TV will start with the TV", "Açılışta başlatma kapatıldı", "Start at boot turned off",
-        "Güncelleniyor…", "Updating…", "Güncelle: Perde %s", "Update: Perde %s", "ENTER: yeni sürümü indir ve kur", "ENTER: download and install the new version",
-        "Perde %s hazır. Ana ekrandaki Güncelle düğmesine bas", "Perde %s is ready. Press Update on the home screen", "Kurulum ekranında Yükle'ye bas", "Press Install on the next screen", "Dosya doğrulanamadı, kurulmadı", "Couldn't verify the file, not installed",
+        "Güncelleniyor…", "Updating…", "Güncelle: Perde TV %s", "Update: Perde TV %s", "ENTER: yeni sürümü indir ve kur", "ENTER: download and install the new version",
+        "Perde TV %s hazır. Ana ekrandaki Güncelle düğmesine bas", "Perde TV %s is ready. Press Update on the home screen", "Kurulum ekranında Yükle'ye bas", "Press Install on the next screen", "Dosya doğrulanamadı, kurulmadı", "Couldn't verify the file, not installed",
         "Dosya indirilemedi, internet bağlantısını kontrol et", "Couldn't download the file, check the internet connection", "Kurulum ekranı açılamadı", "Couldn't open the install screen", "Kurulum iptal edildi", "Install cancelled",
         "Kurulmadı. Ayarlar › Güvenlik › Bilinmeyen kaynaklar açık olmalı", "Not installed. Turn on Settings › Security › Unknown sources", "İndiriliyor %%%d", "Downloading %%%d", "%s indiriliyor…", "Downloading %s…",
         "Ara", "Search", "Radyo", "Radio", "Oyun", "Games", "Telefon", "Phone", "Uygulamalar", "Apps", "Ayarlar", "Settings", "Siteler", "Sites", "Son açılanlar", "Recent",

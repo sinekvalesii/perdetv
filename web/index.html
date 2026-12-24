@@ -63,7 +63,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 (function () {
 "use strict";
-var VER = "2.0.1", PIN = "https://sinekvalesii.github.io/selcukyus/";
+var VER = "2.0.2", PIN = "https://sinekvalesii.github.io/selcukyus/";
 var stage = document.getElementById("stage"), scr = document.getElementById("scr");
 
 // --------------------------------------------------------------- kayit
@@ -79,49 +79,13 @@ function logoHost(u) {
   if (/(^|\.)hbomax\.com$/.test(h)) h = "hbomax.com";
   return h;
 }
+/* Google bu simgeleri baska sayfalarin islemesine izin vermiyor; dogrudan gosterilir, boylece her logo tek istekle gelir. */
 var LOGO = {};
-function logoSrc(h) { return "https://www.google.com/s2/favicons?sz=256&domain=" + encodeURIComponent(h); }
-/* Her logoyu ayni bicime getirir: bos kenarlar kirpilir, koseleri yuvarlak, tam dolu 128 piksellik bir uygulama simgesi olur. */
-function logoNorm(im) {
-  var w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-  var x = c.getContext("2d"); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, w, h).data;
-  var l = w, t = h, r = -1, b = -1, X, Y, k, op = 0, lum = 0, n = 0;
-  for (Y = 0; Y < h; Y++) for (X = 0; X < w; X++) { k = (Y * w + X) * 4; if (d[k + 3] > 24) { if (X < l) l = X; if (X > r) r = X; if (Y < t) t = Y; if (Y > b) b = Y; } if (d[k + 3] > 200) { lum += (d[k] * 3 + d[k + 1] * 6 + d[k + 2]) / 10; n++; } }
-  if (r < l) return "";
-  var bw = r - l + 1, bh = b - t + 1;
-  for (Y = t; Y <= b; Y++) for (X = l; X <= r; X++) if (d[(Y * w + X) * 4 + 3] > 200) op++;
-  var full = op >= bw * bh * 0.8 && Math.abs(bw - bh) <= Math.max(bw, bh) / 6, bg;
-  if (full) {
-    var pts = [[(l + r) >> 1, t + 1], [(l + r) >> 1, b - 1], [l + 1, (t + b) >> 1], [r - 1, (t + b) >> 1], [l + 2, t + 2], [r - 2, b - 2]], R = 0, G = 0, B = 0, m = 0, q;
-    for (q = 0; q < pts.length; q++) { X = Math.max(l, Math.min(r, pts[q][0])); Y = Math.max(t, Math.min(b, pts[q][1])); k = (Y * w + X) * 4; if (d[k + 3] > 200) { R += d[k]; G += d[k + 1]; B += d[k + 2]; m++; } }
-    bg = m ? "rgb(" + Math.round(R / m) + "," + Math.round(G / m) + "," + Math.round(B / m) + ")" : "#fff";
-  } else bg = n && lum / n > 225 ? "#15171c" : "#fff";
-  var S = 128, o = document.createElement("canvas"); o.width = S; o.height = S; var g = o.getContext("2d"), rd = S * 0.23;
-  g.beginPath(); g.moveTo(rd, 0); g.lineTo(S - rd, 0); g.quadraticCurveTo(S, 0, S, rd); g.lineTo(S, S - rd); g.quadraticCurveTo(S, S, S - rd, S); g.lineTo(rd, S); g.quadraticCurveTo(0, S, 0, S - rd); g.lineTo(0, rd); g.quadraticCurveTo(0, 0, rd, 0); g.closePath();
-  g.fillStyle = bg; g.fill(); g.save(); g.clip();
-  var box = full ? S : S * 0.66, sc = box / Math.max(bw, bh), dw = bw * sc, dh = bh * sc;
-  g.imageSmoothingEnabled = true; g.drawImage(c, l, t, bw, bh, (S - dw) / 2, (S - dh) / 2, dw, dh); g.restore();
-  return o.toDataURL("image/png");
-}
-window.logoOk = function (im) {
-  if (im.getAttribute("data-ok")) return;
-  var host = im.getAttribute("data-h");
-  if (!im.naturalWidth || im.naturalWidth < 32) { LOGO[host] = "-"; logoNo(im); return; }
-  var u = "";
-  if (im.getAttribute("crossorigin") !== null) { try { u = logoNorm(im); } catch (e) { u = ""; } }
-  if (u) { LOGO[host] = u; im.setAttribute("data-ok", "1"); im.src = u; }
-  else { LOGO[host] = "raw"; im.setAttribute("data-ok", "1"); im.parentNode.className += " raw"; }
-};
-window.logoNo = function (im) {
-  if (im.getAttribute("crossorigin") !== null && !im.getAttribute("data-r")) { im.setAttribute("data-r", "1"); im.removeAttribute("crossorigin"); im.src = logoSrc(im.getAttribute("data-h")) + "&r=1"; return; }
-  LOGO[im.getAttribute("data-h")] = "-"; var t = im.parentNode && im.parentNode.parentNode; if (t && t.className.indexOf(" nl") < 0) t.className += " nl";
-};
+window.logoOk = function (im) { if (!im.naturalWidth || im.naturalWidth < 32) window.logoNo(im); };
+window.logoNo = function (im) { LOGO[im.getAttribute("data-h")] = "-"; var t = im.parentNode && im.parentNode.parentNode; if (t && t.className.indexOf(" nl") < 0) t.className += " nl"; };
 function logoHtml(h, title) {
-  var v = LOGO[h], lt = '<div class="lt">' + esc(title) + "</div>";
-  if (v === "-") return "";
-  if (v && v !== "raw") return '<div class="lc"><img alt="" src="' + v + '"></div>' + lt;
-  if (v === "raw") return '<div class="lc raw"><img alt="" src="' + logoSrc(h) + '&r=1"></div>' + lt;
-  return '<div class="lc"><img alt="" crossorigin="anonymous" data-h="' + esc(h) + '" src="' + logoSrc(h) + '" onload="logoOk(this)" onerror="logoNo(this)"></div>' + lt;
+  if (LOGO[h] === "-") return "";
+  return '<div class="lc raw"><img alt="" data-h="' + esc(h) + '" src="https://www.google.com/s2/favicons?sz=128&amp;domain=' + encodeURIComponent(h) + '" onload="logoOk(this)" onerror="logoNo(this)"></div><div class="lt">' + esc(title) + "</div>";
 }
 function defSites() {
   return [
@@ -226,17 +190,34 @@ function move(dir) {
 
 // --------------------------------------------------------------- ekran yonetimi
 var stack = [], cur = null;
-function go(name, arg) { stack.push({ n: name, a: arg }); try { history.pushState({ d: stack.length }, ""); } catch (e) {} show(); }
-/* Geri dogrudan bir ekran geri gider; tarayici gecmisi yalnizca esitlenir. Boylece gecmisi yutan TV tarayicilarinda (Samsung) takilmaz. */
-var skipPop = 0, skipT = null, lastBack = 0;
+/* Tarayici gecmisinde en fazla TEK kayit tutulur. Geri once ekrani degistirir, gecmis sonra esitlenir;
+   gecmisi yutan ya da tusu iki kez isleyen TV tarayicilarinda (Samsung) takilma, birikme ve yanlis cikis olmaz. */
+var web = location.protocol !== "file:", guard = false, releasing = false, relT = null, lastBack = 0;
+function arm() { if (!web || guard) return; try { history.pushState({ p: 1 }, ""); guard = true; } catch (e) {} }
+function release() {
+  clearTimeout(relT);
+  relT = setTimeout(function () {
+    if (stack.length > 1 || !guard) return;
+    releasing = true; setTimeout(function () { releasing = false; }, 600);
+    try { history.back(); } catch (e) { releasing = false; }
+  }, 250);
+}
+function go(name, arg) { stack.push({ n: name, a: arg }); arm(); show(); }
 function back() {
   if (stack.length <= 1) return false;
   lastBack = new Date().getTime(); pop();
-  if (location.protocol !== "file:") { skipPop++; clearTimeout(skipT); skipT = setTimeout(function () { skipPop = 0; }, 800); try { history.back(); } catch (e) { skipPop = 0; } }
+  if (web && stack.length === 1) release();
   return true;
 }
 function pop() { if (stack.length > 1) { stack.pop(); show(); } }
-window.addEventListener("popstate", function () { if (skipPop > 0) { skipPop--; return; } if (new Date().getTime() - lastBack < 500) return; pop(); });
+window.addEventListener("popstate", function () {
+  guard = false;
+  if (releasing) { releasing = false; return; }
+  if (new Date().getTime() - lastBack > 500) {
+    if (stack.length > 1) pop(); else { try { history.back(); } catch (e) {} return; }
+  }
+  if (stack.length > 1) arm();
+});
 /* Ana ekranda Geri: uygulamadan cik (LG uygulamasi, Samsung) ya da tarayiciya birak */
 function exitApp() {
   try { if (window.webOS && window.webOS.platformBack) { window.webOS.platformBack(); return true; } } catch (e) {}

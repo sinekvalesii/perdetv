@@ -76,7 +76,7 @@ public final class HomeScreen extends Screen {
         }
         boolean up = update != null; float tx = 64;
         if (up) {
-            String ul = updating ? L.t("Güncelleniyor…") : L.f("Güncelle: Perde %s", update); float uw = G.width(ul, 18, true) + 40; boolean uf = hit(64, 644, 64 + uw, 692, 3, 0);
+            String ul = updating ? L.t("Güncelleniyor…") : L.f("Güncelle: Perde TV %s", update); float uw = G.width(ul, 18, true) + 40; boolean uf = hit(64, 644, 64 + uw, 692, 3, 0);
             G.rect(c, 64, 644, 64 + uw, 692, 24, uf ? G.FOCUS : G.ACCENT); G.text(c, ul, 64 + uw / 2, 674, 18, true, uf ? G.ONFOCUS : 0xFFFFFFFF, 1); tx = 64 + uw + 24;
         }
         String tip = row == 3 && up && col == 0 ? "ENTER: yeni sürümü indir ve kur" : row == 3 ? "ENTER: yapımcının sitesini aç" : row == 1 && col < sites.size() && row == 1 && col < sites.size() ? "ENTER: aç   •   ENTER basılı: taşı veya kaldır" : row == 2 && col < recent.size() ? "ENTER: aç   •   ENTER basılı: listeden sil" : "EXIT basılı: her yerden ana ekrana döner";

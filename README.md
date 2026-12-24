@@ -17,12 +17,12 @@ Perde TV'de hesap, reklam, analitik ya da kullanım takibi yoktur. Uygulamanın 
 | Radyo listesi | `*.api.radio-browser.info` | Seçilen radyo grubu |
 | Canlı TV listesi | Kullanıcının kendi girdiği M3U / Xtream adresi | Kullanıcının verdiği adres |
 
-Bunların dışında yalnızca kullanıcının açtığı siteler açılır. Sitelere yazılan şifreler doğrudan o sitelere (örneğin YouTube için Google'a) gider. Perde TV şifreleri okumaz, saklamaz, hiçbir yere göndermez.
+Bunların dışında yalnızca kullanıcının açtığı siteler açılır. Bir siteye yazılan metin, şifreler dahil, Perde TV'nin ekran klavyesinden o sayfadaki kutuya aktarılır; kaydedilmez, yapımcıya ya da başka bir yere gönderilmez. Telefon kumandasıyla yazılan metin telefondan TV'ye yerel ağ üzerinden şifrelenmeden (HTTP) gider; güvenmediğin bir Wi-Fi ağında şifreyi kumandayla gir. Sesli komutta konuşmayı TV'nin ya da telefonun kendi ses tanıma hizmeti yazıya çevirir.
 
 - `app/assets/page.js` ve `app/assets/yt.js` sayfalara eklenir: reklam öğelerini gizler, videoyu bulur, YouTube kalitesini ayarlar. Bu betikler dışarıya istek atmaz; yalnızca uygulamayla konuşur.
 - Reklam engelleme listesi [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (MIT) kaynaklıdır ve cihazda çalışır.
 - Telefon kumandası yalnızca yerel Wi-Fi ağında, TV'nin ürettiği rastgele bir anahtarla çalışır; internete çıkmaz.
-- Xtream şifresi yalnızca TV'de saklanır, ekranda gizlenir.
+- Xtream şifresi TV'de saklanır, ekranda gizlenir ve yalnızca kullanıcının girdiği Xtream sunucusuna gönderilir.
 
 ## Klasörler
 

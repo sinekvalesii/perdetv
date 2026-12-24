@@ -13,6 +13,8 @@ public final class LiveScreen extends Screen {
         cur = new ArrayList<Site>(); top = 0;
         for (Site s : all) if (tab == 0 || (tab == 1 ? fav(s) : s.sub.equals(TABS[tab]))) cur.add(s);
     }
+    /** Kanal listesi degisti (kendi listesi eklendi ya da kaldirildi). */
+    public void refresh() { filter(); row = 0; col = tab; }
     private boolean fav(Site s) { for (Site f : favs) if (f.url.equals(s.url)) return true; return false; }
     private int n() { return row == 0 ? TABS.length + 1 : Math.min(4, cur.size() - (row - 1) * 4); }
     public void draw(Canvas c) {
@@ -34,7 +36,7 @@ public final class LiveScreen extends Screen {
             if (fav(s)) G.rect(c, l + 249, t + 45, l + 261, t + 57, 6, f ? G.ONFOCUS : G.ACCENT);
         }
         G.text(c, row == 0 && col == TABS.length ? "ENTER: çanak antendeki kanalları aç   •   ENTER basılı: başka uygulama seç" : "ENTER: izle   •   ENTER basılı: favori   •   Kanal numarasını da tuşlayabilirsin", 64, 674, 18, false, G.MUTED, 0);
-        G.text(c, "Kanalların kendi resmi yayınları", 1216, 674, 18, false, G.MUTED, 2);
+        G.text(c, tab == 2 ? "Senin eklediğin liste" : "Kanalların kendi resmi yayınları", 1216, 674, 18, false, G.MUTED, 2);
     }
     public boolean key(int k) {
         int rows = (cur.size() + 3) / 4;

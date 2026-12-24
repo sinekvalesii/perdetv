@@ -51,7 +51,7 @@
       var r = e.getBoundingClientRect(), x = xr * w, y = yr * h;
       if (x < r.left - 60 || x > r.right + 60 || y < r.top - 40 || y > r.bottom + 40) return null;
       box = e;
-      return JSON.stringify({ v: e.isContentEditable ? e.textContent : e.value, s: ty === 'password', h: e.placeholder || e.getAttribute('aria-label') || '' });
+      return JSON.stringify({ v: ty === 'password' ? '' : e.isContentEditable ? e.textContent : e.value, s: ty === 'password', h: e.placeholder || e.getAttribute('aria-label') || '' });
     },
     set: function (text) {
       var e = box; if (!e) return false;

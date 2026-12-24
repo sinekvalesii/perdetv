@@ -9,7 +9,7 @@ public final class Store {
     public final List<Site> sites, recent, radios, tvs, mine;
     public Store(Context c, boolean ytApp) {
         p = c.getSharedPreferences("perde", 0);
-        sites = read("sites"); recent = read("recent"); radios = read("radios"); tvs = read("tvs"); mine = read("mine");
+        sites = read("sites"); recent = read("recent"); radios = read("radios"); tvs = read("tvs"); mine = new ArrayList<Site>();
         if (!p.contains("sites")) {
             sites.addAll(Defaults.sites());
             if (!ytApp) for (Iterator<Site> i = sites.iterator(); i.hasNext();) if (i.next().url.equals(Defaults.YT_APP)) i.remove();
@@ -39,7 +39,9 @@ public final class Store {
         return a.toString();
     }
     public boolean remove(Site s) { if (s == null) return false; sites.remove(s); save(); return true; }
-    public void save() { p.edit().putString("sites", json(sites)).putString("recent", json(recent)).putString("radios", json(radios)).putString("tvs", json(tvs)).putString("mine", json(mine)).apply(); }
+    public void save() { p.edit().putString("sites", json(sites)).putString("recent", json(recent)).putString("radios", json(radios)).putString("tvs", json(tvs)).apply(); }
+    /** 2.0 ve 2.0.1 listeyi ayar kaydinda tutuyordu; bir kez okunup oradan silinir. */
+    public List<Site> oldMine() { List<Site> l = read("mine"); if (p.contains("mine")) p.edit().remove("mine").apply(); return l; }
     /** Kutuyu d kadar kaydirir; yeni yerini dondurur, kaymadiysa -1. */
     public int move(Site s, int d) { int i = sites.indexOf(s), j = i + d; if (i < 0 || j < 0 || j >= sites.size()) return -1; sites.set(i, sites.get(j)); sites.set(j, s); save(); return j; }
     public Site find(String url) { for (Site s : sites) if (s.url.equals(url)) return s; return null; }

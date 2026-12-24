@@ -16,8 +16,20 @@ public final class Voice {
 
     /** Kucuk harf, Turkce harfler sadelesir, noktalama bosluk olur. */
     public static String norm(String s) {
-        s = s.toLowerCase(new Locale("tr", "TR")).replace("ı", "i").replace("i̇", "i").replace("ş", "s").replace("ğ", "g").replace("ü", "u").replace("ö", "o").replace("ç", "c").replace("â", "a").replace("î", "i").replace("û", "u");
-        return (" " + s.replaceAll("[^a-z0-9]+", " ").trim() + " ").replaceAll(" +", " ");
+        StringBuilder b = new StringBuilder(s.length() + 2).append(' ');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case 'I': case '\u0131': case '\u0130': case '\u00ee': case '\u00ce': c = 'i'; break;
+                case '\u015f': case '\u015e': c = 's'; break; case '\u011f': case '\u011e': c = 'g'; break;
+                case '\u00fc': case '\u00dc': case '\u00fb': case '\u00db': c = 'u'; break; case '\u00f6': case '\u00d6': c = 'o'; break;
+                case '\u00e7': case '\u00c7': c = 'c'; break; case '\u00e2': case '\u00c2': c = 'a'; break; case '\u0307': continue;
+                default: if (c >= 'A' && c <= 'Z') c += 32;
+            }
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') b.append(c); else if (b.charAt(b.length() - 1) != ' ') b.append(' ');
+        }
+        if (b.charAt(b.length() - 1) != ' ') b.append(' ');
+        return b.toString();
     }
     private static String numbers(String t) { for (String[] n : NUM) t = t.replace(" " + n[0] + " ", " " + n[1] + " "); return t; }
     private static boolean has(String t, String... w) { for (String x : w) if (t.contains(" " + x + " ")) return true; return false; }
