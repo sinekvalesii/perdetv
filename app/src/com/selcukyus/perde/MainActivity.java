@@ -30,7 +30,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         + "text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scroll-behavior:auto!important}";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    static final String VER = "2.0.2";
+    static final String VER = "2.1";
     private Updater updater;
     private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (updater != null) updater.result(i); } };
     private final Blocker blocker = new Blocker();
@@ -967,6 +967,7 @@ public final class MainActivity extends Activity implements Screen.Host {
             return;
         }
         if (m.tag.equals("sat")) { pop(); store.p.edit().putString("sat", id).apply(); goSat(launcher(id)); return; }
+        if (m.tag.equals("more")) { pop(); act(id, null); return; }
         if (m.tag.equals("ch")) { if (id.equals("yes")) { store.recent.clear(); store.save(); view.toast("Geçmiş silindi"); } pop(); return; }
         if (id.equals("play")) { play(stream); return; }
         if (id.equals("search")) { search(); return; }
@@ -1017,6 +1018,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         else if (c.equals("suggest")) open(((Site) a).url);
         else if (c.equals("search")) search();
         else if (c.equals("settings")) menu();
+        else if (c.equals("more")) push(new MenuScreen(this, "more", "Diğer", "Radyo, oyunlar ve uygulamalar", Arrays.asList(it("radio", "Radyo", null), it("game", "Oyunlar", null), it("apps", "Uygulamalar", null)), null));
         else if (c.equals("close")) pop();
         else if (c.equals("home")) showHome();
         else if (c.equals("reload") && live) tune(liveIdx, false);

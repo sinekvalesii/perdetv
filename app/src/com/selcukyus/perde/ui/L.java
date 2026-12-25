@@ -9,6 +9,7 @@ public final class L {
     public static String t(String s) { if (!en) return s; String r = M.get(s); return r == null ? s : r; }
     public static String f(String s, Object... a) { return String.format(loc(), t(s), a); }
     static { String[] d = {
+        "Diğer", "More", "ENTER: klavyeyi aç", "ENTER: open keyboard", "ENTER: konuşarak ara", "ENTER: search by voice", "Radyo, oyunlar ve uygulamalar", "Radio, games and apps",
         "Senin eklediğin liste", "Your own list", "Uygulama kuruldu", "App installed", "Kurulmadı. TV'deki sürüm farklı imzalı, önce onu kaldır", "Not installed. The version on the TV is signed differently, remove it first",
         "Kurulmadı. TV'de yeterli boş alan yok", "Not installed. Not enough free space on the TV", "Bu uygulama bu televizyonla uyumlu değil", "This app isn't compatible with this TV",
         "Listem", "My list", "Canlı TV listesi", "Live TV list", "Ekle", "Add", "%d kanal", "%d channels", "Kanalları aç", "Open channels", "M3U adresi ekle", "Add M3U address", "Xtream hesabı ekle", "Add Xtream account",

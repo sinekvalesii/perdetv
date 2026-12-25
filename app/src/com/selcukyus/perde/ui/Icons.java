@@ -35,6 +35,17 @@ public final class Icons {
         disc(c, bx, by - 1, 2.6f, lv >= 0 ? on : off);
         if (lv < 0) { line(c, G.BG, 6, x + 4, y, x + 27, y + 23); line(c, G.ACCENT, 3, x + 4, y, x + 27, y + 23); }
     }
+    /** Buyutec; (x,y) orta nokta. */
+    public static void find(Canvas c, int k, float x, float y) {
+        float R = 9.5f, r = 6.7f; float[] p = new float[100]; x -= 2; y -= 2;
+        for (int i = 0; i < 25; i++) { double a = Math.PI * 2 * i / 24 + Math.PI / 4; float s = (float) Math.sin(a), o = (float) Math.cos(a); p[i * 2] = x + o * R; p[i * 2 + 1] = y + s * R; p[98 - i * 2] = x + o * r; p[99 - i * 2] = y + s * r; }
+        G.poly(c, k, p); line(c, k, 3.2f, x + 5.8f, y + 5.8f, x + 13, y + 13);
+    }
+    /** Mikrofon; bg, arkasindaki zeminin rengi. */
+    public static void mic(Canvas c, int k, int bg, float x, float y) {
+        G.rect(c, x - 10, y - 8, x + 10, y + 8, 10, k); G.rect(c, x - 7.4f, y - 9, x + 7.4f, y + 5.4f, 7.4f, bg); G.rect(c, x - 11, y - 10, x + 11, y - 1, 0, bg);
+        G.rect(c, x - 5, y - 14, x + 5, y + 3, 5, k); G.rect(c, x - 1.3f, y + 7, x + 1.3f, y + 13, 0, k); G.rect(c, x - 6, y + 11.6f, x + 6, y + 14.2f, 1.3f, k);
+    }
     /** st: 1 acik, 2 cihaz bagli. 16x24 */
     public static void bt(Canvas c, int st, float x, float y) {
         int k = st == 2 ? G.ACCENT : G.TEXT; float m = x + 8, w = 2.4f;

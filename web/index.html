@@ -19,6 +19,7 @@ h1{position:absolute;left:64px;top:44px;margin:0;font-size:44px;font-weight:700;
 .bar{position:absolute;top:36px;height:60px;border-radius:30px;padding:0 6px;white-space:nowrap;font-size:0}
 .bar .f{display:inline-block;height:48px;line-height:48px;margin-top:6px;padding:0 20px;border-radius:24px;font-size:21px;font-weight:700}
 .bar .f.on{background:#fff;color:#141416}
+.find{position:absolute;left:64px;top:110px;width:1152px;height:60px;line-height:60px;border-radius:30px;font-size:24px;box-sizing:border-box;padding-left:26px;white-space:nowrap}.find svg{vertical-align:middle;margin-right:16px}.find span{vertical-align:middle;opacity:.75}
 .clk{position:absolute;right:64px;top:40px;text-align:right}
 .clk .t{font-size:29px;font-weight:700}.clk .d{font-size:17px}
 .sc{position:absolute;left:48px;width:1184px;padding:14px 16px 0;box-sizing:border-box;overflow:hidden}
@@ -63,7 +64,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 (function () {
 "use strict";
-var VER = "2.0.2", PIN = "https://sinekvalesii.github.io/selcukyus/";
+var VER = "2.1", PIN = "https://sinekvalesii.github.io/selcukyus/";
 var stage = document.getElementById("stage"), scr = document.getElementById("scr");
 
 // --------------------------------------------------------------- kayit
@@ -160,7 +161,8 @@ function setFocus(el) {
   while (p && p !== scr) {
     if (/\bsc\b/.test(p.className)) {
       var top = 0, n = el; while (n && n !== p) { top += n.offsetTop; n = n.offsetParent; }
-      if (top < p.scrollTop + 10) p.scrollTop = Math.max(0, top - 50);
+      if (top + el.offsetHeight <= p.clientHeight - 24) p.scrollTop = 0;
+      else if (top < p.scrollTop + 10) p.scrollTop = Math.max(0, top - 50);
       else if (top + el.offsetHeight > p.scrollTop + p.clientHeight - 40) p.scrollTop = top + el.offsetHeight - p.clientHeight + 60;
       break;
     }
@@ -177,11 +179,12 @@ function move(dir) {
     if (l[i] === focusEl) continue;
     b = l[i].getBoundingClientRect(); if (!b.width) continue;
     var bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - ax, dy = by - ay, main, side;
+    if (stack.length === 1 && (dir === "L" || dir === "R") && (b.top > a.bottom || b.bottom < a.top)) continue;
     if (dir === "L") { if (b.right > a.left + 4) continue; main = -dx; side = Math.abs(dy); }
     else if (dir === "R") { if (b.left < a.right - 4) continue; main = dx; side = Math.abs(dy); }
-    else if (dir === "U") { if (b.bottom > a.top + 4) continue; main = -dy; side = Math.abs(dx); }
-    else { if (b.top < a.bottom - 4) continue; main = dy; side = Math.abs(dx); }
-    var s = main + side * (dir === "L" || dir === "R" ? 3 : 1.2);
+    else if (dir === "U") { if (b.bottom > a.top + 4) continue; main = -dy; side = (ax >= b.left && ax <= b.right ? 0 : Math.abs(dx)); }
+    else { if (b.top < a.bottom - 4) continue; main = dy; side = (ax >= b.left && ax <= b.right ? 0 : Math.abs(dx)); }
+    var s = main + side * (dir === "L" || dir === "R" ? 3 : 1.2) + (l[i].getAttribute("data-a") === "maker" ? 5000 : 0);
     if (s < bs) { bs = s; best = l[i]; }
   }
   if (best) setFocus(best);
@@ -319,9 +322,10 @@ SCREENS.home = function () {
   var tick;
   return {
     html: function () {
-      var top = [["search", T("Ara", "Search")], ["live", T("Canlı TV", "Live TV")], ["radio", T("Radyo", "Radio")], ["games", T("Oyunlar", "Games")], ["settings", T("Ayarlar", "Settings")]];
-      var h = '<div class="logo">Perde TV</div><div class="bar" style="left:' + (st.lang === "en" ? 352 : 330) + 'px">' + bar(top) + '</div><div class="clk" id="clk">' + clockHtml() + "</div>";
-      h += '<div class="sc" style="top:112px;height:528px"><div class="st">' + T("Siteler", "Sites") + '</div><div class="grid">';
+      var top = [["live", T("Canlı TV", "Live TV")], ["radio", T("Radyo", "Radio")], ["games", T("Oyunlar", "Games")], ["settings", T("Ayarlar", "Settings")]];
+      var h = '<div class="logo">Perde TV</div><div style="position:absolute;left:0;top:0;width:1280px;text-align:center"><div class="bar" style="position:relative;display:inline-block">' + bar(top) + '</div></div><div class="clk" id="clk">' + clockHtml() + "</div>";
+      h += '<div class="find f s" data-id="q" data-a="search"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="11.5" cy="11.5" r="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17.5 17.5L25 25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>' + T("Ara veya adres yaz", "Search or type an address") + "</span></div>";
+      h += '<div class="sc" style="top:174px;height:466px"><div class="st">' + T("Siteler", "Sites") + '</div><div class="grid">';
       var i, s, n = st.sites.length + 1;
       for (i = 0; i < n; i++) {
         s = st.sites[i];
