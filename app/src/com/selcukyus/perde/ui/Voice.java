@@ -76,6 +76,7 @@ public final class Voice {
         if (has(t, "oyun", "oyunlar", "game", "games", "oyna")) { a.screen("game"); return "Oyunlar"; }
         if (has(t, "ayarlar", "ayar", "settings")) { a.screen("settings"); return "Ayarlar"; }
         if (has(t, "uygulamalar", "uygulama", "apps")) { a.screen("apps"); return "Uygulamalar"; }
+        if (has(t, "ekran yansit", "ekrani yansit", "ekran yansitma", "ekran paylas", "ekrani paylas", "screen mirroring", "mirror screen")) { a.screen("cast"); return "Ekran yansıtma"; }
         if (has(t, "telefon kumandasi", "phone remote")) { a.screen("phone"); return "Telefon"; }
         String q = rest(t, "google", "googleda", "internette", "webde", "yandex", "yandexte");
         if (q.isEmpty()) q = said.trim();

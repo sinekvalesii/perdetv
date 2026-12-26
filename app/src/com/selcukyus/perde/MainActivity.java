@@ -30,7 +30,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         + "text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scroll-behavior:auto!important}";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    static final String VER = "2.2";
+    static final String VER = "2.3";
     private Updater updater;
     private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (updater != null) updater.result(i); } };
     private final Blocker blocker = new Blocker();
@@ -93,7 +93,7 @@ public final class MainActivity extends Activity implements Screen.Host {
             public void busy(boolean on) { home.updating = on; view.invalidate(); }
         });
         registerReceiver(installed, new android.content.IntentFilter(Updater.ACTION));
-        home.logos = new Logos(this, new Runnable() { public void run() { view.invalidate(); } });
+        final File old = new File(getFilesDir(), "logos"); if (old.exists()) new Thread(new Runnable() { public void run() { File[] l = old.listFiles(); if (l != null) for (File f : l) f.delete(); old.delete(); } }).start(); // eski surumlerin logo dosyalari
         showHome();
         if (!store.on("guide", false)) { store.flip("guide", false); view.push(InfoScreen.guide(this)); view.push(new LangScreen(this)); }
         if (b == null && store.on("stage", false)) view.openStage();
@@ -1081,6 +1081,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         else if (c.equals("sat")) satellite(false);
         else if (c.equals("satPick")) satellite(true);
         else if (c.equals("phone")) showPhone();
+        else if (c.equals("cast")) { stopRadio(); if (webMode || live) showHome(); start(new Intent(this, com.selcukyus.yansit.CastActivity.class)); }
         else if (c.equals("livetv")) showLive();
         else if (c.equals("live")) tune((Integer) a - 1, false);
         else if (c.equals("zap")) { if (live) tune(liveIdx + (Integer) a, false); }
@@ -1225,7 +1226,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         super.onPause(); paused = true; leftAt = SystemClock.uptimeMillis(); try { unregisterReceiver(netWatch); } catch (RuntimeException e) { /* kayitli degil */ } keepOn(false); dirs = 0; stopRadio(); stopServer(); ui.removeCallbacks(longPress); held = 0;
         if (player != null && player.isPlaying()) { player.pause(); osd.paused = true; }
         if (web != null) { if (webMode) js("__perde.stop()"); web.onPause(); }
-        CookieManager.getInstance().flush();
+        if (web != null) CookieManager.getInstance().flush(); // sayfa acilmadiysa agir web motoru bosuna yuklenmesin
     }
     @Override protected void onResume() {
         super.onResume(); paused = false; registerReceiver(netWatch, new android.content.IntentFilter(android.net.ConnectivityManager.CONNECTIVITY_ACTION)); if (webMode) keepOn(true); if (live && leftAt > 0 && SystemClock.uptimeMillis() - leftAt > 5000) { leftAt = 0; ui.post(new Runnable() { public void run() { if (live) tune(liveIdx, false); } }); } if (store.on("phone", false)) startServer(); if (web != null && webMode && player == null) web.onResume();

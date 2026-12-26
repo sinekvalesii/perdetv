@@ -1,5 +1,5 @@
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; cd /home/claude/tv; mkdir -p build/jvm out
-mkdir -p build/jvm; javac -nowarn -d build/jvm -sourcepath shim:app/src shim/Preview.java shim/com/selcukyus/perde/ui/GameTest.java app/src/com/selcukyus/perde/{Blocker,Urls,Defaults}.java 2>&1 | grep -v Note; java -Djava.awt.headless=true -cp build/jvm Preview 
+rm -rf build/jvm; mkdir -p build/jvm; javac -nowarn -d build/jvm -sourcepath shim:app/src shim/Preview.java shim/com/selcukyus/perde/ui/GameTest.java app/src/com/selcukyus/perde/{Blocker,Urls,Defaults}.java 2>&1 | grep -v "^Note"; [ -f build/jvm/Preview.class ] || { echo "HATA: testler derlenmedi"; exit 1; }; java -Djava.awt.headless=true -cp build/jvm Preview 
 cd out && python3 -c "
 from PIL import Image
 n=['games','race_lobby','race1','race2','race_over','brick','memory','number','live','race_curve','en_home','home_f']

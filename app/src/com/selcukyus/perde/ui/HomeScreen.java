@@ -8,14 +8,11 @@ public final class HomeScreen extends Screen {
     public String clock = "", date = "", playing, update; public boolean updating; public int net = -1, bt;
     /** Silinemeyen site. */
     public static final String PIN = "https://sinekvalesii.github.io/selcukyus/";
-    private static final String[][] TOP = {{"livetv", "Canlı TV"}, {"phone", "Telefon"}, {"more", "Diğer"}, {"settings", "Ayarlar"}};
+    private static final String[][] TOP = {{"livetv", "Canlı TV"}, {"phone", "Telefon"}, {"cast", "Ekran yansıt"}, {"more", "Diğer"}, {"settings", "Ayarlar"}};
     /** Satirlar: ust cubuk, arama, siteler, son acilanlar, alt cubuk. */
     private static final int NAV = 0, FIND = 1, SITES = 2, REC = 3, FOOT = 4;
     private static final float TW = 267, TH = 150, TG = 28, RW = 372, RH = 90;
 
-    /** Site logosu; cizilemezse kutu yalnizca yaziyla gosterilir. */
-    public interface Logos { boolean draw(Canvas c, Site s, float cx, float cy, float size); }
-    public Logos logos;
 
     public HomeScreen(Host h, List<Site> sites, List<Site> recent) { host = h; this.sites = sites; this.recent = recent; row = SITES; }
 
@@ -61,9 +58,7 @@ public final class HomeScreen extends Screen {
             boolean add = i == sites.size(); Site s = add ? null : sites.get(i);
             if (f) G.rect(c, x - e - 5, y - e - 5, x + TW + e + 5, y + TH + e + 5, 29, G.FOCUS);
             G.rect(c, x - e, y - e, x + TW + e, y + TH + e, 24, add ? G.SURF : G.dim(deep(s), f ? 1 : .86f));
-            boolean lg = !add && !s.url.equals(PIN) && logos != null && logos.draw(c, s, x + TW / 2, y + 58 - e * .3f, 80 + e);
-            if (lg) G.text(c, G.fit(s.title, 24, true, TW - 36), x + TW / 2, y + TH - 22 + e * .5f, 24, true, 0xFFFFFFFF, 1);
-            else G.text(c, add ? "+" : G.fit(s.title, 30, true, TW - 36), x + TW / 2, y + TH / 2 + (add ? 20 : 11), add ? 60 : 30, true, 0xFFFFFFFF, 1);
+            G.text(c, add ? "+" : G.fit(s.title, 30, true, TW - 36), x + TW / 2, y + TH / 2 + (add ? 20 : 11), add ? 60 : 30, true, 0xFFFFFFFF, 1);
             G.text(c, G.fit(add ? "Site veya uygulama ekle" : s.sub, 19, f, TW), x + TW / 2, y + TH + (f ? 42 : 32), 19, f, f ? G.TEXT : G.MUTED, 1);
         }
 

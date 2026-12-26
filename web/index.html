@@ -28,7 +28,6 @@ h1{position:absolute;left:64px;top:44px;margin:0;font-size:44px;font-weight:700;
 .tw{display:inline-block;vertical-align:top;width:267px;margin:0 28px 22px 0;text-align:center}
 .tw.l4{margin-right:0}
 .tile{height:150px;border-radius:24px;line-height:150px;font-size:30px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 16px;-webkit-transition:-webkit-transform .08s;transition:transform .08s}
-.tile{position:relative}.tile .lc{position:absolute;left:50%;top:18px;width:80px;height:80px;margin-left:-40px;border-radius:19px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.25)}.tile .lc img{display:block;width:80px;height:80px}.tile .lc.raw{background:#fff}.tile .lc.raw img{width:80px;height:80px;margin:0}.tile .lt{position:absolute;left:16px;right:16px;bottom:14px;line-height:30px;font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.nl .lc{display:none}.tile.nl .lt{position:static;line-height:150px;font-size:30px}
 .tile.on{-webkit-transform:scale(1.07);transform:scale(1.07);box-shadow:0 0 0 5px #fff}
 .tw .sub{font-size:19px;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{display:inline-block;vertical-align:top;border-radius:20px;padding:0 22px;overflow:hidden;white-space:nowrap;box-sizing:border-box}
@@ -64,7 +63,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 (function () {
 "use strict";
-var VER = "2.2", PIN = "https://sinekvalesii.github.io/selcukyus/";
+var VER = "2.3", PIN = "https://sinekvalesii.github.io/selcukyus/";
 var stage = document.getElementById("stage"), scr = document.getElementById("scr");
 
 // --------------------------------------------------------------- kayit
@@ -74,20 +73,6 @@ var nav = (navigator.language || "tr").toLowerCase();
 var st = { lang: load("lang", nav.indexOf("tr") === 0 ? "tr" : "en"), theme: load("theme", 0), engine: load("engine", 0), fit: load("fit", 100), sites: load("sites", null), recent: load("recent", []), radios: load("radios", []), tvs: load("tvs", []), best: load("best", {}) };
 function T(tr, en) { return st.lang === "en" ? en : tr; }
 
-function logoHost(u) {
-  if (u === PIN || !/^https?:\/\//.test(u)) return "";
-  var h = u.replace(/^https?:\/\//, "").split(/[\/?#:]/)[0].toLowerCase().replace(/^www\./, "");
-  if (/(^|\.)hbomax\.com$/.test(h)) h = "hbomax.com";
-  return h;
-}
-/* Google bu simgeleri baska sayfalarin islemesine izin vermiyor; dogrudan gosterilir, boylece her logo tek istekle gelir. */
-var LOGO = {};
-window.logoOk = function (im) { if (!im.naturalWidth || im.naturalWidth < 32) window.logoNo(im); };
-window.logoNo = function (im) { LOGO[im.getAttribute("data-h")] = "-"; var t = im.parentNode && im.parentNode.parentNode; if (t && t.className.indexOf(" nl") < 0) t.className += " nl"; };
-function logoHtml(h, title) {
-  if (LOGO[h] === "-") return "";
-  return '<div class="lc raw"><img alt="" data-h="' + esc(h) + '" src="https://www.google.com/s2/favicons?sz=128&amp;domain=' + encodeURIComponent(h) + '" onload="logoOk(this)" onerror="logoNo(this)"></div><div class="lt">' + esc(title) + "</div>";
-}
 function defSites() {
   return [
     { t: "YouTube", u: "https://www.youtube.com/tv", s: "youtube.com", c: "#c0261c" },
@@ -329,7 +314,7 @@ SCREENS.home = function () {
       var i, s, n = st.sites.length + 1;
       for (i = 0; i < n; i++) {
         s = st.sites[i];
-        h += '<div class="tw' + (i % 4 === 3 ? " l4" : "") + '"><div class="tile f' + (i === 0 ? " first" : "") + (s ? "" : " s") + '" data-id="s' + i + '" data-a="site" data-i="' + i + '" style="' + (s ? "background:" + s.c : "") + '">' + (s ? (logoHost(s.u) && logoHtml(logoHost(s.u), s.t) ? logoHtml(logoHost(s.u), s.t) : esc(s.t)) : '<span style="font-size:60px">+</span>') + "</div>";
+        h += '<div class="tw' + (i % 4 === 3 ? " l4" : "") + '"><div class="tile f' + (i === 0 ? " first" : "") + (s ? "" : " s") + '" data-id="s' + i + '" data-a="site" data-i="' + i + '" style="' + (s ? "background:" + s.c : "") + '">' + (s ? esc(s.t) : '<span style="font-size:60px">+</span>') + "</div>";
         h += '<div class="sub m">' + esc(s ? (s.u === PIN ? T("Yapımcının sitesi", "Developer's site") : s.s) : T("Site ekle", "Add site")) + "</div></div>";
       }
       h += '</div><div class="st" style="margin-top:10px">' + T("Son açılanlar", "Recent") + "</div>";

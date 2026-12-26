@@ -13,7 +13,6 @@ Perde TV'de hesap, reklam, analitik ya da kullanım takibi yoktur. Uygulamanın 
 | Ne için | Adres | Giden bilgi |
 |---|---|---|
 | Güncelleme kontrolü (en fazla 6 saatte bir) | `sinekvalesii.github.io/selcukyus/perde/version.json` | Yalnızca standart istek (IP, `Perde/<sürüm>`) |
-| Site kutularındaki logolar | `www.google.com/s2/favicons` | Kutudaki sitenin alan adı |
 | Radyo listesi | `*.api.radio-browser.info` | Seçilen radyo grubu |
 | Canlı TV listesi | Kullanıcının kendi girdiği M3U / Xtream adresi | Kullanıcının verdiği adres |
 
@@ -22,18 +21,19 @@ Bunların dışında yalnızca kullanıcının açtığı siteler açılır. Bir
 - `app/assets/page.js` ve `app/assets/yt.js` sayfalara eklenir: reklam öğelerini gizler, videoyu bulur, YouTube kalitesini ayarlar. Bu betikler dışarıya istek atmaz; yalnızca uygulamayla konuşur.
 - Reklam engelleme listesi [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (MIT) kaynaklıdır ve cihazda çalışır.
 - Telefon kumandası yalnızca yerel Wi-Fi ağında, TV'nin ürettiği rastgele bir anahtarla çalışır; internete çıkmaz.
+- Ekran yansıtma (iPhone) yalnızca o ekran açıkken ve yerel Wi-Fi ağında çalışır; görüntü TV'den dışarı gönderilmez ve kaydedilmez. Ekran açıkken aynı ağdaki herkes bağlanabilir. Bağımsız bir uygulamadır, Apple ile ilgisi yoktur. Alıcı kodu [java-airplay](https://github.com/serezhka/java-airplay) (MIT) temellidir.
 - Xtream şifresi TV'de saklanır, ekranda gizlenir ve yalnızca kullanıcının girdiği Xtream sunucusuna gönderilir.
 
 ## Klasörler
 
-- `app/`: Android uygulaması (Java, Android 5.0+, ek kütüphane yok)
+- `app/`: Android uygulaması (Java, Android 5.0+). Ekran yansıtma için küçük açık kaynak kütüphaneler: `app/libs/`, lisanslar `app/assets/lisanslar.txt`
 - `web/`: Samsung, LG ve diğer akıllı TV'ler için Perde TV Web (tek HTML, ES5)
 - `shim/`: Arayüzü bilgisayarda çizip test etmek için masaüstü taklit katmanı
 - `tools/`: Derleme ve test betikleri
 
 ## Derleme
 
-Android SDK araçları (aapt, d8/dx, zipalign, apksigner) ve JDK gerekir.
+Android SDK araçları (aapt, zipalign, apksigner; D8 kendiliğinden indirilir) ve JDK gerekir.
 
 ```sh
 export PERDE_KS=~/perde.jks PERDE_KS_PASS='kendi-sifren'
