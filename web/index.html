@@ -64,7 +64,7 @@ canvas{position:absolute;left:0;top:0}
 <script>
 (function () {
 "use strict";
-var VER = "2.1", PIN = "https://sinekvalesii.github.io/selcukyus/";
+var VER = "2.2", PIN = "https://sinekvalesii.github.io/selcukyus/";
 var stage = document.getElementById("stage"), scr = document.getElementById("scr");
 
 // --------------------------------------------------------------- kayit
@@ -949,6 +949,13 @@ scr.addEventListener("click", function (e) {
   var n = e.target; while (n && n !== scr && !/\bf\b/.test(n.className || "")) n = n.parentNode;
   if (n && n !== scr) { if (n.tagName === "INPUT") { setFocus(n); return; } setFocus(n); activate(n, false); }
 });
+// fare tekerlegi: uzerinde durulan ya da ekrandaki listeyi kaydirir
+function wheel(e) {
+  if (game) return; var v = e.deltaY || (e.wheelDelta ? -e.wheelDelta : 0), n = e.target; if (!v) return;
+  while (n && n !== scr && !/\bsc\b/.test(n.className || "")) n = n.parentNode;
+  if (!n || n === scr) n = scr.querySelector(".sc"); if (n) { n.scrollTop += v > 0 ? 120 : -120; e.preventDefault(); }
+}
+scr.addEventListener("onwheel" in document ? "wheel" : "mousewheel", wheel);
 scr.addEventListener("mouseover", function (e) {
   var n = e.target; while (n && n !== scr && !/\bf\b/.test(n.className || "")) n = n.parentNode;
   if (n && n !== scr && n !== focusEl && n.tagName !== "INPUT") setFocus(n);

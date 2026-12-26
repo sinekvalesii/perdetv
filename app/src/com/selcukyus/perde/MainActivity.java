@@ -30,7 +30,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         + "text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scroll-behavior:auto!important}";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    static final String VER = "2.1";
+    static final String VER = "2.2";
     private Updater updater;
     private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (updater != null) updater.result(i); } };
     private final Blocker blocker = new Blocker();
@@ -236,6 +236,8 @@ public final class MainActivity extends Activity implements Screen.Host {
         s.setLoadsImagesAutomatically(yt || store.on("images", true)); s.setBlockNetworkImage(!yt && !store.on("images", true));
         s.setMediaPlaybackRequiresUserGesture(!yt && !live);
     }
+    /** YouTube normal sayfayla mi acilsin (TV gorunumu yerine). */
+    private boolean ytWeb() { return store.on("ytWeb", false); }
     private static boolean isYtTv(String u) { return Urls.host(u).equals("www.youtube.com") && u.startsWith("https://www.youtube.com/tv"); }
     // atv ve A Haber, engelleyici acikken yayini baslatmiyor
     private boolean shieldFor(String host) { if (live && (Urls.base(host).equals("atv.com.tr") || Urls.base(host).equals("ahaber.com.tr"))) return false; return store.on("shield", true) && !store.on("off_" + Urls.base(host), false); }
@@ -255,7 +257,9 @@ public final class MainActivity extends Activity implements Screen.Host {
     }
     private void serviceWeb(String id) { open(sv(id)[2]); if (!id.equals("play")) view.toast("Video açılmazsa uygulamasını yükle"); }
     private void open(String url) {
-        if (Urls.pretty(url).matches("(m\\.)?youtube\\.com") && url.matches("https?://[^/]+/?")) url = Defaults.YT;
+        if (Urls.pretty(url).matches("(m\\.)?youtube\\.com") && url.matches("https?://[^/]+/?") && !ytWeb()) url = Defaults.YT;
+        if (isYtTv(url) && ytWeb()) { int q = url.indexOf("#/search?q="); url = "https://m.youtube.com/" + (q < 0 ? "" : "results?search_query=" + url.substring(q + 11)); }
+        if (url.startsWith("pkg:")) { Intent x = launcher(url.substring(4)); if (x == null) { view.toast("Bu uygulama TV'de yüklü değil"); return; } stopRadio(); start(x); return; }
         if (url.equals(Defaults.YT_APP)) {
             Intent i = ytApp();
             if (i == null) { view.toast("TV'de YouTube uygulaması bulunamadı"); return; }
@@ -291,7 +295,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         store.p.edit().putInt("ytFail", Math.max(1, engine())).apply(); ui.removeCallbacks(ytCheck);
         int e = engine(); showHome();
         push(new InfoScreen(this, "YouTube bu web motorunda açılmıyor", L.f("TV'deki web motoru (sürüm %d) YouTube için yetersiz kaldı. Reklamsız izlemek için SmartTube uygulamasını kur. Perde onu kendiliğinden bulur ve YouTube kutusundan açar. Kurana kadar TV'deki uygulamayı kullanabilirsin.", e), null,
-            new String[][]{{"ytApp", "TV'deki uygulama"}, {"ytForce", "Yine de dene"}, {"home", "Ana ekran"}}));
+            new String[][]{{"ytApp", "TV'deki uygulama"}, {"ytNormal", "Normal sayfayı dene"}, {"home", "Ana ekran"}}));
     }
     private void js(String code) { if (web != null) web.evaluateJavascript("(function(){try{" + pageJs + ";return " + code + "}catch(e){return null}})()", null); }
     private void js(String code, ValueCallback<String> cb) { if (web != null) web.evaluateJavascript("(function(){try{" + pageJs + ";return " + code + "}catch(e){return null}})()", cb); }
@@ -359,6 +363,7 @@ public final class MainActivity extends Activity implements Screen.Host {
             if (wipe) { wipe = false; v.clearHistory(); }
             pageUrl = url; style();
             if (live && !failed && !bad && player == null && stream == null && !livePage) { ui.removeCallbacks(liveGiveUp); ui.postDelayed(liveGiveUp, 9000); }
+            if (!failed && !bad && !yt && !live && store.p.getInt("favTip", 0) < 3 && store.find(url) == null) { store.p.edit().putInt("favTip", store.p.getInt("favTip", 0) + 1).apply(); view.toast("Bu sayfayı ana ekrana eklemek için MENU tuşuna bas"); }
             if (!failed && !bad && !yt && !live && !url.equals(Defaults.PIN.url)) store.visit(v.getTitle(), url);
         }
         @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { if (webMode && !url.startsWith("about:")) pageUrl = url; }
@@ -452,7 +457,7 @@ public final class MainActivity extends Activity implements Screen.Host {
     private final Runnable frame = new Runnable() { public void run() {
         if (dirs == 0 || !webMode || view.top() != null) { looping = false; vel = 0; dirs = 0; hover(true); return; }
         long now = SystemClock.uptimeMillis(); float dt = Math.min(50, now - lastFrame) / 1000f; lastFrame = now;
-        vel = Math.min(1250, vel + 1300 * dt); step(vel * dt * scale); hover(false);
+        vel = Math.min(1250, vel + 1300 * dt); step(vel * dt * scale * SPEED[speed()]); hover(false);
         cursor.postOnAnimation(this);
     } };
     private void step(float d) {
@@ -510,10 +515,10 @@ public final class MainActivity extends Activity implements Screen.Host {
         if (s != null) stopRadio();
         if (s == null) { view.toast("Bu sayfada henüz video bulunamadı. Önce videoyu sayfada başlat"); return; }
         String title = web == null ? null : web.getTitle(); js("__perde.stop()"); hideCustom(); view.stack.clear();
-        String ck = live && mine(channels.get(liveIdx)) ? null : CookieManager.getInstance().getCookie(s.url); if (ck != null) s.headers.put("Cookie", ck);
+        String ck = live && (liveDirect || mine(channels.get(liveIdx))) ? null : CookieManager.getInstance().getCookie(s.url); if (ck != null) s.headers.put("Cookie", ck);
         osd = new PlayerScreen(this); osd.title = live ? channels.get(liveIdx).tint + "   " + channels.get(liveIdx).title : title == null || title.isEmpty() ? Urls.pretty(s.url) : title; osd.live = live; seekTo = -1;
         player = new VideoView(this);
-        player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() { public void onPrepared(MediaPlayer m) { if (osd == null) return; osd.loading = false; showBar(); view.invalidate(); if (live && web != null) web.loadUrl("about:blank"); } });
+        player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() { public void onPrepared(MediaPlayer m) { if (osd == null) return; osd.loading = false; osd.ready = true; showBar(); view.invalidate(); if (live && web != null) web.loadUrl("about:blank"); } });
         player.setOnInfoListener(new MediaPlayer.OnInfoListener() { public boolean onInfo(MediaPlayer m, int w, int x) {
             if (osd == null) return false;
             if (w == MediaPlayer.MEDIA_INFO_BUFFERING_START) osd.loading = true; else if (w == MediaPlayer.MEDIA_INFO_BUFFERING_END || w == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) osd.loading = false;
@@ -655,24 +660,32 @@ public final class MainActivity extends Activity implements Screen.Host {
     private File listFile;
     private void setMine(List<Site> l) { store.mine.clear(); store.mine.addAll(l); buildChannels(); if (view != null) { for (Screen s : view.stack) if (s instanceof LiveScreen) ((LiveScreen) s).refresh(); view.invalidate(); } }
     private static boolean mine(Site s) { return Playlist.MINE.equals(s.sub); }
-    private boolean live, nextLive, livePage, liveReady; private int liveIdx, liveTry; private long liveAt; private String digits = "";
+    private boolean live, nextLive, livePage, liveReady; private int liveIdx, liveTry; private boolean liveDirect; private long liveAt; private String digits = "";
     private void showLive() { push(new LiveScreen(this, channels, store.tvs, store.p.getInt("ch", 0))); }
     /** i: 0 tabanli kanal sirasi */
     private void tune(int i, boolean again) {
         i = (i % channels.size() + channels.size()) % channels.size();
         if (!again) liveTry = 0;
-        ui.removeCallbacks(liveGo); ui.removeCallbacks(liveGiveUp); stopPlayer(); hideCustom();
-        liveIdx = i; livePage = false; liveReady = false; stream = null; store.p.edit().putInt("ch", i).apply(); Site s = channels.get(i);
+        ui.removeCallbacks(liveGo); ui.removeCallbacks(liveGiveUp); ui.removeCallbacks(directLate); stopPlayer(); hideCustom();
+        liveIdx = i; liveDirect = false; livePage = false; liveReady = false; stream = null; store.p.edit().putInt("ch", i).apply(); Site s = channels.get(i);
         if (mine(s)) {
             // kendi listesi dogrudan oynatilir; web motoru hic yuklenmez
             if (webMode) showHome(); ui.removeCallbacks(tick); stopRadio(); live = true; keepOn(true); view.stack.clear();
             Stream st = new Stream(); st.url = s.url; st.headers = new HashMap<String, String>(); st.headers.put("User-Agent", "Perde/" + VER);
             liveAt = SystemClock.uptimeMillis(); stream = st; play(st); phoneSync(); return;
         }
+        String own = again ? null : Defaults.direct(s.url); liveDirect = own != null;
+        if (own != null) {
+            // kanalin kendi acik yayini: sayfa ve web motoru gerekmez; 15 saniyede acilmazsa sayfa denenir
+            if (webMode) showHome(); ui.removeCallbacks(tick); stopRadio(); live = true; keepOn(true); view.stack.clear();
+            Stream st = new Stream(); st.url = own; st.headers = new HashMap<String, String>(); st.headers.put("User-Agent", "Perde/" + VER);
+            liveAt = SystemClock.uptimeMillis(); stream = st; play(st); ui.postDelayed(directLate, 15000); phoneSync(); return;
+        }
         nextLive = true; open(s.url); nextLive = false;
         if (!live) return; // web motoru yok
         push(new TuneScreen(this, s)); ui.postDelayed(liveGiveUp, 25000); phoneSync();
     }
+    private final Runnable directLate = new Runnable() { public void run() { if (live && liveDirect && player != null && osd != null && !osd.ready) liveBroken(); } };
     private void endLive() { showHome(); showLive(); }
     /** Yayin adresi bulundu: sayfayi birak, dogrudan oynat. */
     private final Runnable liveGo = new Runnable() { public void run() { if (live && !livePage && player == null && stream != null) { ui.removeCallbacks(liveGiveUp); liveAt = SystemClock.uptimeMillis(); play(stream); } } };
@@ -681,11 +694,12 @@ public final class MainActivity extends Activity implements Screen.Host {
         if (!live || failed || player != null) return;
         livePage = true; ui.removeCallbacks(liveGo); view.stack.clear(); view.sync(); showCursor(); js("__perde.full()");
         ui.postDelayed(new Runnable() { public void run() { if (live && livePage) js("__perde.full()"); } }, 3000);
-        view.toast("Yayın kanalın sayfasından açıldı. Başlamazsa ENTER'a bas");
+        int e = engine(); view.toast(e > 0 && e < 60 ? L.f("TV'nin web motoru eski (sürüm %d); bu kanal açılmayabilir", e) : "Yayın kanalın sayfasından açıldı. Başlamazsa ENTER'a bas");
     } };
     /** Yayin koptu: uzun suredir calisiyorsa yeniden baglan, hemen koptuysa bir kez dene, sonra sayfaya don. */
     private void liveBroken() {
-        if (SystemClock.uptimeMillis() - liveAt > 60000) liveTry = 0;
+        if (SystemClock.uptimeMillis() - liveAt > 60000) { liveTry = 0; if (liveDirect) { view.toast("Bağlantı yenileniyor…"); tune(liveIdx, false); return; } }
+        if (liveDirect) { liveDirect = false; tune(liveIdx, true); return; }
         if (mine(channels.get(liveIdx))) { if (liveTry++ < 1) { view.toast("Bağlantı yenileniyor…"); tune(liveIdx, true); } else { endLive(); view.toast("Bu kanal açılamadı. Listedeki adres çalışmıyor olabilir"); } return; }
         if (liveTry++ < 1) { view.toast("Bağlantı yenileniyor…"); tune(liveIdx, true); return; }
         tune(liveIdx, true); livePage = true; ui.removeCallbacks(liveGiveUp); ui.postDelayed(liveGiveUp, 12000);
@@ -887,10 +901,11 @@ public final class MainActivity extends Activity implements Screen.Host {
     private List<MenuScreen.Item> pageItems() {
         List<MenuScreen.Item> l = new ArrayList<MenuScreen.Item>();
         if (!yt && stream != null) l.add(it("play", "Videoyu hafif oynatıcıda aç", null));
+        if (!yt) l.add(it("fav", store.find(pageUrl) == null ? "Ana ekrana ekle" : "Ana ekrandan kaldır", null));
         l.add(it("search", "Yeni arama", null)); l.add(it("home", "Ana ekran", null)); if (!yt) l.add(it("back", "Geri", null)); l.add(it("reload", "Yenile", null));
         if (!yt) {
             if (web.canGoForward()) l.add(it("fwd", "İleri", null));
-            l.add(it("fav", store.find(pageUrl) == null ? "Ana ekrana ekle" : "Ana ekrandan kaldır", null));
+            l.add(it("mspeed", "İmleç hızı", SPEEDS[speed()]));
             l.add(it("zoom", "Yazı boyutu", "%" + store.p.getInt("zoom", 100)));
         }
         l.add(it("site", "Bu sitede reklam engelleme", yn(shield)));
@@ -899,6 +914,8 @@ public final class MainActivity extends Activity implements Screen.Host {
     }
     private static final String[] EK = {"google", "ddg", "yandex", "bing"}, EN = {"Google", "DuckDuckGo", "Yandex", "Bing"};
     private int eng() { return Math.max(0, Arrays.asList(EK).indexOf(store.p.getString("search", "google"))); }
+    private static final String[] SPEEDS = {"Yavaş", "Normal", "Hızlı", "Çok hızlı"}; private static final float[] SPEED = {.55f, 1f, 1.6f, 2.4f};
+    private int speed() { return Math.max(0, Math.min(3, store.p.getInt("mspeed", 1))); }
     private int ytq() { return store.p.getInt("ytq", 720); }
     private List<MenuScreen.Item> setItems() {
         List<MenuScreen.Item> l = new ArrayList<MenuScreen.Item>();
@@ -906,6 +923,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         l.add(it("theme", "Görünüm", G.THEMES[store.p.getInt("look", 0) % G.THEMES.length]));
         l.add(it("stage", "Açılış perdesi", yn(store.on("stage", false))));
         l.add(it("engine", "Arama motoru", EN[eng()]));
+        l.add(it("ytWeb", "YouTube görünümü", ytWeb() ? "Normal sayfa" : "TV")); l.add(it("mspeed", "İmleç hızı", SPEEDS[speed()]));
         l.add(it("ytq", "YouTube kalitesi", ytq() == 480 ? "Akıcı 480p" : ytq() == 720 ? "Dengeli 720p" : "Yüksek 1080p"));
         l.add(it("shield", "Reklam engelleme", yn(store.on("shield", true)))); l.add(it("light", "Hafif mod", yn(store.on("light", true))));
         l.add(it("images", "Resimler", yn(store.on("images", true)))); l.add(it("desktop", "Site görünümü", store.on("desktop", false) ? "Masaüstü" : "Mobil"));
@@ -936,7 +954,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         if (player != null) { stopPlayer(); }
         if (webMode) { view.stack.clear(); } else if (view.top() != home) { view.stack.clear(); view.push(home); }
         List<Site> pool = new ArrayList<Site>(store.sites); pool.addAll(store.recent);
-        for (Iterator<Site> i = pool.iterator(); i.hasNext();) if (i.next().url.startsWith("app:")) i.remove();
+        for (Iterator<Site> i = pool.iterator(); i.hasNext();) if (!i.next().url.startsWith("http")) i.remove();
         push(new KeyboardScreen(this, "go", "Ara veya adres yaz", "", false, pool));
     }
     private void menuAct(MenuScreen m, String id) {
@@ -957,7 +975,8 @@ public final class MainActivity extends Activity implements Screen.Host {
         if (m.tag.equals("dl")) { String[] d = (String[]) m.data; pop(); if (id.equals("yes")) { if (d[4] != null) updater.installUrl(d[0], null, d[1], d[2], d[3], false); else saveFile(d); } return; }
         if (m.tag.equals("app")) {
             Site s = (Site) m.data; pop();
-            if (id.equals("run")) { stopRadio(); start(launcher(s.url)); } else if (id.equals("del")) uninstall(s); else if (id.equals("info")) details(s.url);
+            if (id.equals("home")) { Site t = store.find("pkg:" + s.url); if (t != null) store.remove(t); else { store.sites.add(new Site(s.title, "pkg:" + s.url, "Uygulama", 0)); store.save(); } view.toast(t != null ? "Ana ekrandan kaldırıldı" : "Ana ekrana eklendi"); }
+            else if (id.equals("run")) { stopRadio(); start(launcher(s.url)); } else if (id.equals("del")) uninstall(s); else if (id.equals("info")) details(s.url);
             return;
         }
         if (m.tag.equals("sv")) {
@@ -967,6 +986,7 @@ public final class MainActivity extends Activity implements Screen.Host {
             return;
         }
         if (m.tag.equals("sat")) { pop(); store.p.edit().putString("sat", id).apply(); goSat(launcher(id)); return; }
+        if (m.tag.equals("add")) { pop(); if (id.equals("site")) act("addSiteUrl", null); else if (id.equals("app")) { act("apps", null); view.toast("Uygulamayı seç, sonra Ana ekrana ekle'ye bas"); } return; }
         if (m.tag.equals("more")) { pop(); act(id, null); return; }
         if (m.tag.equals("ch")) { if (id.equals("yes")) { store.recent.clear(); store.save(); view.toast("Geçmiş silindi"); } pop(); return; }
         if (id.equals("play")) { play(stream); return; }
@@ -991,6 +1011,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         else if (id.equals("fit")) { int f = store.p.getInt("fit", 100); f = f <= 86 ? 100 : f - 3; store.p.edit().putInt("fit", f).apply(); fitScreen(); }
         else if (id.equals("pscale")) { int[] o = {0, 75, 90, 110, 125, 150}; int v = store.p.getInt("pscale", 0), i = 0; while (i < o.length && o[i] != v) i++; store.p.edit().putInt("pscale", o[(i + 1) % o.length]).apply(); if (webMode && web != null) { applySettings(); web.reload(); } }
         else if (id.equals("res")) { view.toast(L.f("Ekran %s. Görüntü taşıyorsa Ekran boyutunu küçült, yazılar çok küçükse Sayfa ölçeğini büyüt", resText())); return; }
+        else if (id.equals("mspeed")) store.p.edit().putInt("mspeed", (speed() + 1) % SPEEDS.length).apply();
         else if (id.equals("engine")) store.p.edit().putString("search", EK[(eng() + 1) % EK.length]).apply();
         else if (id.equals("ytq")) { int q = ytq(); store.p.edit().putInt("ytq", q == 480 ? 720 : q == 720 ? 1080 : 480).apply(); }
         else if (id.equals("theme")) { int t = (store.p.getInt("look", 0) + 1) % G.THEMES.length; store.p.edit().putInt("look", t).apply(); G.theme(t); root.setBackgroundColor(G.BG); progress.setBackgroundColor(G.ACCENT); }
@@ -999,7 +1020,7 @@ public final class MainActivity extends Activity implements Screen.Host {
             if (now && !store.on("shield", true)) store.p.edit().putBoolean("shield", true).apply();
             shield = now; loading = true; pop(); web.reload(); view.toast(now ? "Bu sitede reklam engelleme açıldı" : "Bu sitede reklam engelleme kapatıldı"); return;
         }
-        else if (id.equals("desktop") || id.equals("stage")) store.flip(id, false);
+        else if (id.equals("desktop") || id.equals("stage") || id.equals("ytWeb")) store.flip(id, false);
         else store.flip(id, true); // shield, light, images, kb
         if (webMode) { applySettings(); if (id.equals("desktop") || id.equals("images")) { loading = true; web.reload(); } else style(); }
         if (m.tag.equals("page")) m.set(yt ? "YouTube" : Urls.pretty(pageUrl), pageSub(), pageItems()); else m.set("Ayarlar", setSub(), setItems());
@@ -1024,8 +1045,10 @@ public final class MainActivity extends Activity implements Screen.Host {
         else if (c.equals("reload") && live) tune(liveIdx, false);
         else if (c.equals("reload")) { failed = false; view.stack.clear(); view.sync(); showCursor(); loading = true; web.reload(); }
         else if (c.equals("ytApp")) { showHome(); open(Defaults.YT_APP); }
+        else if (c.equals("ytNormal")) { store.p.edit().putBoolean("ytWeb", true).apply(); showHome(); open(Defaults.YT); }
         else if (c.equals("ytForce")) { store.p.edit().remove("ytFail").apply(); open(Defaults.YT); }
-        else if (c.equals("addSite")) push(new KeyboardScreen(this, "addUrl", "Site adresi, örneğin trthaber.com", "", false, null));
+        else if (c.equals("addSite")) push(new MenuScreen(this, "add", "Ana ekrana ekle", "Ne eklemek istersin?", Arrays.asList(it("site", "Site adresi", null), it("app", "TV'deki bir uygulama", null), it("no", "Vazgeç", null)), null));
+        else if (c.equals("addSiteUrl")) push(new KeyboardScreen(this, "addUrl", "Site adresi, örneğin trthaber.com", "", false, null));
         else if (c.equals("m3uUrl")) { pop(); loadList(((String) a).trim()); }
         else if (c.equals("xtHost")) { pop(); xt[0] = ((String) a).trim(); if (xt[0].isEmpty()) return; push(new KeyboardScreen(this, "xtUser", "Xtream kullanıcı adı", "", false, null)); }
         else if (c.equals("xtUser")) { pop(); xt[1] = ((String) a).trim(); push(new KeyboardScreen(this, "xtPass", "Xtream şifresi", "", true, null)); }
@@ -1070,7 +1093,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         else if (c.equals("apps")) { appsUi = new AppsScreen(this, new ArrayList<Site>(), space()); push(appsUi); loadApps(); }
         else if (c.equals("app")) {
             Site s = (Site) a; List<MenuScreen.Item> l = new ArrayList<MenuScreen.Item>();
-            if (launcher(s.url) != null) l.add(it("run", "Aç", null));
+            if (launcher(s.url) != null) { l.add(it("run", "Aç", null)); l.add(it("home", store.find("pkg:" + s.url) == null ? "Ana ekrana ekle" : "Ana ekrandan kaldır", null)); }
             if (s.tint == 1) l.add(it("del", "Kaldır", null));
             l.add(it("info", s.tint == 1 ? "Depolama ve ayrıntılar" : "Devre dışı bırak veya ayrıntılar", null)); l.add(it("no", "Vazgeç", null));
             push(new MenuScreen(this, "app", s.title, isEngine(s.url) ? "Dikkat: tarayıcın bunun web motorunu kullanıyor olabilir" : s.url, l, s));
@@ -1173,6 +1196,8 @@ public final class MainActivity extends Activity implements Screen.Host {
     /** Kumandanin kendi fare modu veya USB fare: sistem imleci gorunur, bizimki gizlenir. */
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (e.isFromSource(InputDevice.SOURCE_MOUSE) && cursor.getVisibility() == View.VISIBLE) cursor.setVisibility(View.GONE);
+        if (e.isFromSource(InputDevice.SOURCE_MOUSE) && !Screen.mouse) { Screen.mouse = true; view.invalidate(); }
+        if (view.top() != null && e.getActionMasked() == MotionEvent.ACTION_SCROLL) { float v = e.getAxisValue(MotionEvent.AXIS_VSCROLL); if (v == 0) v = -e.getAxisValue(MotionEvent.AXIS_HSCROLL); if (v != 0) { idle(); int[] o = new int[2]; view.getLocationInWindow(o); view.wheel(v < 0 ? 1 : -1, e.getX() - o[0], e.getY() - o[1]); } return true; }
         if (Build.VERSION.SDK_INT >= 23 && e.isFromSource(InputDevice.SOURCE_MOUSE) && (e.getActionMasked() == MotionEvent.ACTION_BUTTON_PRESS || e.getActionMasked() == MotionEvent.ACTION_BUTTON_RELEASE) && e.getActionButton() == MotionEvent.BUTTON_SECONDARY) return true;
         return super.dispatchGenericMotionEvent(e);
     }

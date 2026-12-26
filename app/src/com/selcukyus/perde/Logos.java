@@ -32,12 +32,14 @@ final class Logos implements HomeScreen.Logos {
         if (u.equals("app:play")) return "play.google.com";
         if (u.equals("app:hbomax")) return "hbomax.com";
         if (u.startsWith("app:")) { for (String[] v : MainActivity.SV) if (u.substring(4).equals(v[0])) return Urls.base(Urls.host(v[2])); return null; }
+        if (u.startsWith("pkg:")) return u;
         if (!u.startsWith("http")) return null;
         String h = Urls.host(u); if (h.startsWith("www.")) h = h.substring(4);
         return h.length() == 0 ? null : h;
     }
     private static String[] packages(Site s) {
         if (s.url.equals(Defaults.YT_APP)) return new String[]{"com.google.android.youtube.tv", "com.google.android.youtube.googletv", "com.google.android.youtube"};
+        if (s.url.startsWith("pkg:")) return new String[]{s.url.substring(4)};
         if (s.url.startsWith("app:")) for (String[] v : MainActivity.SV) if (s.url.substring(4).equals(v[0])) return Arrays.copyOfRange(v, 3, v.length);
         return new String[0];
     }
@@ -99,6 +101,7 @@ final class Logos implements HomeScreen.Logos {
             try { Drawable d = pm.getApplicationIcon(p); Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b); d.setBounds(0, 0, 192, 192); d.draw(c); return b; }
             catch (PackageManager.NameNotFoundException e) { /* yuklu degil */ } catch (RuntimeException e) { /* simge cizilemedi */ }
         }
+        if (s.url.startsWith("pkg:")) return null;
         File f = new File(dir, k.replaceAll("[^a-zA-Z0-9.-]", "_") + ".256.png");
         if (f.length() > 0 && System.currentTimeMillis() - f.lastModified() < 30L * 86400000L) { Bitmap b = BitmapFactory.decodeFile(f.getPath()); if (b != null) return b; }
         HttpURLConnection h = null;

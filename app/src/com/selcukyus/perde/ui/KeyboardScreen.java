@@ -102,5 +102,6 @@ public final class KeyboardScreen extends Screen {
         }
         return false;
     }
+    public boolean wheel(int d, float x, float y) { return false; }
     public void submit() { host.act(okCmd, text.toString()); }
 }

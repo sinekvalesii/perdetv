@@ -64,8 +64,10 @@ public final class HomeScreen extends Screen {
             boolean lg = !add && !s.url.equals(PIN) && logos != null && logos.draw(c, s, x + TW / 2, y + 58 - e * .3f, 80 + e);
             if (lg) G.text(c, G.fit(s.title, 24, true, TW - 36), x + TW / 2, y + TH - 22 + e * .5f, 24, true, 0xFFFFFFFF, 1);
             else G.text(c, add ? "+" : G.fit(s.title, 30, true, TW - 36), x + TW / 2, y + TH / 2 + (add ? 20 : 11), add ? 60 : 30, true, 0xFFFFFFFF, 1);
-            G.text(c, G.fit(add ? "Site ekle" : s.sub, 19, f, TW), x + TW / 2, y + TH + (f ? 42 : 32), 19, f, f ? G.TEXT : G.MUTED, 1);
+            G.text(c, G.fit(add ? "Site veya uygulama ekle" : s.sub, 19, f, TW), x + TW / 2, y + TH + (f ? 42 : 32), 19, f, f ? G.TEXT : G.MUTED, 1);
         }
+
+        if (mouse && scrollS > 0) arrow(c, 32, 331, -1); if (mouse && scrollS < max(SITES)) arrow(c, 1248, 331, 1);
 
         G.text(c, "Son açılanlar", 64, 496, 24, true, G.TEXT, 0);
         if (recent.isEmpty()) {
@@ -81,6 +83,7 @@ public final class HomeScreen extends Screen {
                 G.text(c, clr ? "Geçmişi temizle" : G.fit(s.title, 22, true, RW - 48), x + 24, y + 42, 22, true, f ? G.ONFOCUS : clr ? G.ACCENT : G.TEXT, 0);
                 G.text(c, clr ? L.f("%d kayıt silinir", recent.size()) : G.fit(s.sub, 18, false, RW - 48), x + 24, y + 70, 18, false, f ? G.ONFOCUS2 : G.MUTED, 0);
             }
+            if (mouse && scrollR > 0) arrow(c, 32, 561, -1); if (mouse && scrollR < max(REC)) arrow(c, 1248, 561, 1);
         }
         boolean up = update != null; float tx = 64;
         if (up) {
@@ -94,10 +97,33 @@ public final class HomeScreen extends Screen {
         G.rect(c, 1216 - mw, 644, 1216, 692, 24, m ? G.FOCUS : G.SURF); G.text(c, "selcukyus", 1216 - mw / 2, 674, 18, true, m ? G.ONFOCUS : G.TEXT, 1);
     }
 
+    public boolean holdable() { return true; }
+    /** Tasan satirda ok dugmesi: d -1 sol, 1 sag. */
+    private static void arrow(Canvas c, float x, float y, int d) {
+        G.rect(c, x - 25, y - 25, x + 25, y + 25, 25, 0xF5FFFFFF); float a = x + 5 * d, b = x - 4 * d, t = 2.2f;
+        G.poly(c, 0xFF141416, new float[]{a + t * d, y, b, y - 11, b - t * 1.4f * d, y - 11 + t * 1.4f, a - t * 1.4f * d, y, b - t * 1.4f * d, y + 11 - t * 1.4f, b, y + 11});
+    }
+    private int max(int r) { return Math.max(0, count(r) - (r == SITES ? 4 : 3)); }
+    /** Satiri kaydirir; secim gorunur alanda kalir. */
+    private boolean slide(int r, int n) {
+        if (r == REC && recent.isEmpty()) return false; int o = r == SITES ? scrollS : scrollR, s = Math.max(0, Math.min(max(r), o + n)), v = r == SITES ? 4 : 3;
+        if (r == SITES) scrollS = s; else scrollR = s;
+        col = Math.max(s, Math.min(row == r ? col : s, s + v - 1)); row = r; return s != o;
+    }
+    private static int band(float y) { return y >= 246 && y <= 452 ? SITES : y >= 506 && y <= 616 ? REC : -1; }
+    public boolean wheel(int d, float x, float y) { int r = band(y); if (r < 0) r = row == REC ? REC : SITES; slide(r, d); return true; }
+    public boolean press(float x, float y, int k) {
+        int r = mouse ? band(y) : -1; boolean in = r == SITES ? y >= 256 && y <= 406 : r == REC && y >= 516 && y <= 606 && !recent.isEmpty();
+        if (in && x >= 1216 && (r == SITES ? scrollS : scrollR) < max(r)) { slide(r, r == SITES ? 4 : 3); return true; }
+        if (in && x <= 64 && (r == SITES ? scrollS : scrollR) > 0) { slide(r, r == SITES ? -4 : -3); return true; }
+        return super.press(x, y, k);
+    }
+
     public void focusSite(int i) { row = SITES; col = i; }
 
     public boolean key(int k) {
-        int n = count(row);
+        if (row == REC && recent.isEmpty()) { row = SITES; col = scrollS; return true; } // liste az once temizlendi
+        int n = count(row); col = Math.max(0, Math.min(col, n - 1));
         switch (k) {
             case LEFT: if (col > 0) col--; else if (row > NAV) col = n - 1; return true;
             case RIGHT: if (col < n - 1) col++; else if (row > NAV) col = 0; return true;

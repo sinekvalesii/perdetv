@@ -2,7 +2,7 @@ package com.selcukyus.perde.ui;
 import android.graphics.Canvas;
 
 public final class PlayerScreen extends Screen {
-    public String title = "", sub = ""; public int pos, dur, buffered; public boolean paused, loading = true, bar = true; public String flash; /** Canli kanal */ public boolean live;
+    public String title = "", sub = ""; public int pos, dur, buffered; public boolean paused, loading = true, bar = true, ready; public String flash; /** Canli kanal */ public boolean live;
     public PlayerScreen(Host h) { host = h; }
     public boolean opaque() { return false; }
     static String time(int ms) {
@@ -35,5 +35,5 @@ public final class PlayerScreen extends Screen {
         else host.act("pBar", null);
         return true;
     }
-    public boolean click(float x, float y) { return key(OK); }
+    public boolean press(float x, float y, int k) { return key(OK); }
 }

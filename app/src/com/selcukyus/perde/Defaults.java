@@ -19,6 +19,12 @@ public final class Defaults {
             {"TRT Belgesel", t + "trtbelgesel?trackId=150012", "Belgesel ve müzik"}, {"TRT Müzik", t + "trtmuzik?trackId=150033", "Belgesel ve müzik"}, {"TRT Avaz", t + "trtavaz?trackId=150048", "Belgesel ve müzik"}};
         List<Site> l = new ArrayList<Site>(); for (int i = 0; i < c.length; i++) l.add(new Site(c[i][0], c[i][1], c[i][2], i + 1)); return l;
     }
+    /** TRT'nin kendi sunucusundaki acik yayinlar (26.12.2026'da denetlendi). Web motoru gerekmez; acilmazsa kanalin sayfasi denenir. */
+    public static String direct(String page) {
+        String[] k = {"trt1", "trthaber", "trtturk", "trtworld", "trtcocuk", "trtmuzik", "trtavaz"};
+        for (String s : k) if (page.contains("/watch/live/" + s + "?")) return "https://tv-" + s + ".medya.trt.com.tr/master.m3u8";
+        return null;
+    }
     static final int[] TINTS = {0xFFFF8663, 0xFFF2C14E, 0xFF8FD3A8, 0xFF8EC5F0, 0xFFE7A6D8, 0xFFC9B8F5};
     public static int tint(String s) { return TINTS[(s.hashCode() & 0x7fffffff) % TINTS.length]; }
     public static List<Site> sites() {

@@ -9,6 +9,9 @@ public final class L {
     public static String t(String s) { if (!en) return s; String r = M.get(s); return r == null ? s : r; }
     public static String f(String s, Object... a) { return String.format(loc(), t(s), a); }
     static { String[] d = {
+        "Site veya uygulama ekle", "Add site or app", "Ne eklemek istersin?", "What do you want to add?", "Site adresi", "Site address", "TV'deki bir uygulama", "An app on this TV", "Uygulamayı seç, sonra Ana ekrana ekle'ye bas", "Pick the app, then choose Add to home", "Bu uygulama TV'de yüklü değil", "This app is not installed on the TV", "Uygulama", "App",
+        "YouTube görünümü", "YouTube view", "Normal sayfa", "Normal page", "Normal sayfayı dene", "Try the normal page", "İmleç hızı", "Pointer speed", "Yavaş", "Slow", "Normal", "Normal", "Hızlı", "Fast", "Çok hızlı", "Very fast",
+        "Bu sayfayı ana ekrana eklemek için MENU tuşuna bas", "Press MENU to add this page to home", "TV'nin web motoru eski (sürüm %d); bu kanal açılmayabilir", "The TV's web engine is old (version %d); this channel may not open",
         "Diğer", "More", "ENTER: klavyeyi aç", "ENTER: open keyboard", "ENTER: konuşarak ara", "ENTER: search by voice", "Radyo, oyunlar ve uygulamalar", "Radio, games and apps",
         "Senin eklediğin liste", "Your own list", "Uygulama kuruldu", "App installed", "Kurulmadı. TV'deki sürüm farklı imzalı, önce onu kaldır", "Not installed. The version on the TV is signed differently, remove it first",
         "Kurulmadı. TV'de yeterli boş alan yok", "Not installed. Not enough free space on the TV", "Bu uygulama bu televizyonla uyumlu değil", "This app isn't compatible with this TV",

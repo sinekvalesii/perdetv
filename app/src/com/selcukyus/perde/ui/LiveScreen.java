@@ -38,6 +38,7 @@ public final class LiveScreen extends Screen {
         G.text(c, row == 0 && col == TABS.length ? "ENTER: çanak antendeki kanalları aç   •   ENTER basılı: başka uygulama seç" : "ENTER: izle   •   ENTER basılı: favori   •   Kanal numarasını da tuşlayabilirsin", 64, 674, 18, false, G.MUTED, 0);
         G.text(c, tab == 2 ? "Senin eklediğin liste" : "Kanalların kendi resmi yayınları", 1216, 674, 18, false, G.MUTED, 2);
     }
+    public boolean holdable() { return true; }
     public boolean key(int k) {
         int rows = (cur.size() + 3) / 4;
         if (k == LEFT) { if (col > 0) col--; } else if (k == RIGHT) { if (col < n() - 1) col++; }

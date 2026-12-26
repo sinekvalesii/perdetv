@@ -11,5 +11,6 @@ public final class TuneScreen extends Screen {
         G.text(c, "Yayın açılıyor…", 640, 424, 25, false, G.MUTED, 1);
         G.text(c, "CH veya Yukarı/Aşağı: kanal değiştir   •   EXIT: kanal listesi", 640, 674, 18, false, G.MUTED, 1);
     }
+    public boolean wheel(int d, float x, float y) { return false; }
     public boolean key(int k) { if (k == UP || k == DOWN) host.act("zap", k == UP ? 1 : -1); return true; }
 }

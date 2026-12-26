@@ -45,10 +45,15 @@ public final class UiView extends View {
         }
         c.restore();
     }
+    /** Fare tekerlegi ekrandaki listeyi kaydirir. */
+    public void wheel(int d, float px, float py) {
+        Screen s = top(); if (s == null) return; float k = Math.min(getWidth() / 1280f, getHeight() / 720f);
+        if (s.wheel(d, (px - (getWidth() - 1280 * k) / 2) / k, (py - (getHeight() - 720 * k) / 2) / k)) invalidate();
+    }
     @Override public boolean onTouchEvent(MotionEvent e) {
         Screen s = top();
         if (s == null) return false;
-        if (e.getAction() == MotionEvent.ACTION_UP) { float k = Math.min(getWidth() / 1280f, getHeight() / 720f); s.click((e.getX() - (getWidth() - 1280 * k) / 2) / k, (e.getY() - (getHeight() - 720 * k) / 2) / k); invalidate(); }
+        if (e.getAction() == MotionEvent.ACTION_UP) { float k = Math.min(getWidth() / 1280f, getHeight() / 720f); boolean h = s.holdable() && e.getEventTime() - e.getDownTime() > 600; float x = (e.getX() - (getWidth() - 1280 * k) / 2) / k, y = (e.getY() - (getHeight() - 720 * k) / 2) / k; if (h) s.press(x, y, Screen.HOLD); else s.click(x, y); invalidate(); }
         return true;
     }
 }

@@ -38,6 +38,7 @@ public final class RadioScreen extends Screen {
         G.text(c, "İstasyon listesi: radio-browser.info", 1216, 672, 18, false, G.MUTED, 2);
     }
     public String playingUrl = "";
+    public boolean holdable() { return true; }
     public boolean key(int k) {
         int rows = (cur.size() + 2) / 3, n = row == 0 ? TABS.length : Math.min(3, cur.size() - (row - 1) * 3);
         switch (k) {

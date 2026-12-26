@@ -16,6 +16,7 @@ public final class MenuScreen extends Screen {
     }
     public void set(String title, String sub, List<Item> items) { this.title = title; this.sub = sub; this.items = items; row = Math.min(row, items.size() - 1); }
     public boolean opaque() { return false; }
+    public boolean wheel(int d, float x, float y) { int r = row + d; if (r >= 0 && r < items.size()) row = r; return true; }
     public void draw(Canvas c) {
         clearHits();
         G.rect(c, 0, 0, 1280, 720, 0, 0x8C000000);

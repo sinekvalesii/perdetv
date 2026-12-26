@@ -25,15 +25,23 @@ public abstract class Screen {
     public String pad() { return null; }
     public void pad(int slot, float steer, boolean brake, boolean go) { }
 
+    /** Fare kullaniliyor mu: tasan satirlarda sag/sol oklari gosterilir. */
+    public static boolean mouse;
+    /** Fare tekerlegi. d: 1 asagi, -1 yukari; x,y imlecin yeri. Oyunlar ve oynatici kullanmaz. */
+    public boolean wheel(int d, float x, float y) { return pad() == null && every() == 0 && opaque() && key(d > 0 ? DOWN : UP); }
+    /** Fareyle basili tutmak kumandadaki ENTER basili ile ayni mi? */
+    public boolean holdable() { return false; }
+
     protected void clearHits() { hits.clear(); }
     protected boolean hit(float l, float t, float r, float b, int row, int col) {
         hits.add(new float[]{l, t, r, b, row, col});
         return this.row == row && this.col == col;
     }
-    public boolean click(float x, float y) {
+    public boolean click(float x, float y) { return press(x, y, OK); }
+    public boolean press(float x, float y, int k) {
         for (int i = hits.size() - 1; i >= 0; i--) {
             float[] h = hits.get(i);
-            if (x >= h[0] && x <= h[2] && y >= h[1] && y <= h[3]) { row = (int) h[4]; col = (int) h[5]; return key(OK); }
+            if (x >= h[0] && x <= h[2] && y >= h[1] && y <= h[3]) { row = (int) h[4]; col = (int) h[5]; return key(k); }
         }
         return false;
     }
