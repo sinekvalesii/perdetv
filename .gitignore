@@ -6,3 +6,5 @@ build/
 out/
 data/
 tools/r8.jar
+!app/assets/kisayol.apk
+kisayol/b/

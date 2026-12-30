@@ -24,8 +24,33 @@ Bunların dışında yalnızca kullanıcının açtığı siteler açılır. Bir
 - Ekran yansıtma (iPhone) yalnızca o ekran açıkken ve yerel Wi-Fi ağında çalışır; görüntü TV'den dışarı gönderilmez ve kaydedilmez. Ekran açıkken aynı ağdaki herkes bağlanabilir. Bağımsız bir uygulamadır, Apple ile ilgisi yoktur. Alıcı kodu [java-airplay](https://github.com/serezhka/java-airplay) (MIT) temellidir.
 - Xtream şifresi TV'de saklanır, ekranda gizlenir ve yalnızca kullanıcının girdiği Xtream sunucusuna gönderilir.
 
+## Sürüm notları
+
+**2.4**
+
+- Perde TV, onu uygulama listesinde göstermeyen televizyonlarda listeye eklenebiliyor: Ayarlar › Televizyon ayarları › TV listesinde göster.
+- Televizyon ayarları ekranı yeniden düzenlendi.
+
+**2.3**
+
+- iPhone ekranını televizyona kablosuz yansıtma.
+- Site kutuları logosuz, sade görünüme döndü.
+
+**2.2**
+
+- Fare tekerleği ve taşan satırlar için oklar.
+- Televizyondaki uygulamaları ana ekrana kutu olarak ekleme.
+- İmleç hızı ayarı ve normal YouTube sayfası seçeneği.
+- TRT kanalları doğrudan oynatıcıda açılıyor.
+
+**2.1**
+
+- Ana ekranda arama çubuğu.
+- Daha sade üst menü: radyo, oyunlar ve uygulamalar Diğer'de toplandı.
+
 ## Klasörler
 
+- `kisayol/`: Perde TV'yi göstermeyen TV listelerine kutu ekleyen küçük uygulama; derlenmiş hâli `app/assets/kisayol.apk`
 - `app/`: Android uygulaması (Java, Android 5.0+). Ekran yansıtma için küçük açık kaynak kütüphaneler: `app/libs/`, lisanslar `app/assets/lisanslar.txt`
 - `web/`: Samsung, LG ve diğer akıllı TV'ler için Perde TV Web (tek HTML, ES5)
 - `shim/`: Arayüzü bilgisayarda çizip test etmek için masaüstü taklit katmanı

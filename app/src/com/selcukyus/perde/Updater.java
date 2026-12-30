@@ -71,20 +71,36 @@ final class Updater {
                 in.close(); out.close();
                 StringBuilder hex = new StringBuilder(); for (byte x : md.digest()) hex.append(String.format("%02x", x));
                 if (sha != null && !hex.toString().equals(sha)) { f.delete(); fail("Dosya doğrulanamadı, kurulmadı"); return; }
-                PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                if (self) sp.setAppPackageName(ctx.getPackageName()); sp.setSize(f.length()); // baska uygulamada ad verilmez, yoksa Android kurulumu reddeder
-                int id = pi.createSession(sp); PackageInstaller.Session s = pi.openSession(id);
-                OutputStream so = s.openWrite("perde.apk", 0, f.length()); InputStream fi = new FileInputStream(f);
-                while ((n = fi.read(b)) > 0) so.write(b, 0, n);
-                s.fsync(so); so.close(); fi.close(); f.delete();
-                Intent r = new Intent(ACTION).setPackage(ctx.getPackageName());
-                s.commit(PendingIntent.getBroadcast(ctx, id, r, PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender()); s.close();
+                commit(f, self);
                 say("Kurulum ekranında Yükle'ye bas");
             } catch (Exception e) { f.delete(); fail("Dosya indirilemedi, internet bağlantısını kontrol et"); }
             finally { if (c != null) c.disconnect(); }
         } }).start();
     }
+
+    private void commit(File f, boolean self) throws IOException {
+        PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        if (self) sp.setAppPackageName(ctx.getPackageName()); sp.setSize(f.length()); // baska uygulamada ad verilmez, yoksa Android kurulumu reddeder
+        int n; byte[] b = new byte[32768]; int id = pi.createSession(sp); PackageInstaller.Session s = pi.openSession(id);
+        OutputStream so = s.openWrite("perde.apk", 0, f.length()); InputStream fi = new FileInputStream(f);
+        while ((n = fi.read(b)) > 0) so.write(b, 0, n);
+        s.fsync(so); so.close(); fi.close(); f.delete();
+        Intent r = new Intent(ACTION).setPackage(ctx.getPackageName());
+        s.commit(PendingIntent.getBroadcast(ctx, id, r, PendingIntent.FLAG_UPDATE_CURRENT).getIntentSender()); s.close();
+    }
+    /** Uygulama listesi Perde TV'yi gostermeyen televizyonlar icin, APK'nin icindeki kucuk kisayol uygulamasini kurar. */
+    void installShortcut() {
+        if (working) { say("Başka bir kurulum sürüyor"); return; } working = true; ui.busy(true);
+        new Thread(new Runnable() { public void run() {
+            File f = new File(ctx.getCacheDir(), "kisayol.apk");
+            try { InputStream in = ctx.getAssets().open("kisayol.apk"); OutputStream o = new FileOutputStream(f); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); o.close(); commit(f, false); say("Kurulum ekranında Yükle'ye bas"); }
+            catch (Exception e) { f.delete(); fail("Kurulum ekranı açılamadı"); }
+        } }).start();
+    }
+    static final String TILE = "com.selcukyus.yansit";
+    /** Surum 1, ayri Perde Yansit uygulamasiydi; 2 ve sonrasi Perde TV kisayoludur. */
+    static boolean hasShortcut(Context c) { try { return c.getPackageManager().getPackageInfo(TILE, 0).versionCode >= 2; } catch (Exception e) { return false; } }
 
     /** Kurulum sonucunu MainActivity buraya iletir. */
     void result(Intent i) {

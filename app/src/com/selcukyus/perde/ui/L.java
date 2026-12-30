@@ -39,6 +39,7 @@ public final class L {
         "%s  •  %s. Yalnızca güvendiğin sitelerden kur", "%s  •  %s. Only install from sites you trust", "%s  •  %s. İndirilenler klasörüne kaydedilir", "%s  •  %s. Saved to the Downloads folder",
         "Bu televizyon dosya indirmeyi desteklemiyor", "This TV doesn't support file downloads", "İndiriliyor: %s. İndirilenler klasörüne kaydedilecek", "Downloading %s to the Downloads folder",
         "İndiriliyor: %s. Android/data/com.selcukyus.perde klasörüne kaydedilecek", "Downloading %s to Android/data/com.selcukyus.perde", "Dosya indirilemedi", "Couldn't download the file",
+        "TV listesinde göster", "Show in TV app list", "Ekli: Perde TV uygulama listesinde", "Added: Perde TV is in the app list", "Uygulama listesinde yoksa ekle", "Add it if the app list misses it", "Perde TV zaten listede", "Perde TV is already in the list",
         "TV açılınca aç", "Open at TV start", "Açık: TV açılınca Perde TV başlar", "On: Perde TV starts with the TV", "Kapalı: TV açılınca Perde TV başlasın", "Off: start Perde TV with the TV",
         "TV açılınca Perde TV başlayacak", "Perde TV will start with the TV", "Açılışta başlatma kapatıldı", "Start at boot turned off",
         "Güncelleniyor…", "Updating…", "Güncelle: Perde TV %s", "Update: Perde TV %s", "ENTER: yeni sürümü indir ve kur", "ENTER: download and install the new version",

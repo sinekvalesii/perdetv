@@ -30,7 +30,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         + "text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scroll-behavior:auto!important}";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    static final String VER = "2.3";
+    static final String VER = "2.4";
     private Updater updater;
     private final android.content.BroadcastReceiver installed = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { if (updater != null) updater.result(i); } };
     private final Blocker blocker = new Blocker();
@@ -90,7 +90,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         updater = new Updater(this, new Updater.Ui() {
             public void found(String v) { home.update = v; if (!v.equals(store.p.getString("updSeen", ""))) { store.p.edit().putString("updSeen", v).apply(); view.toast(L.f("Perde TV %s hazır. Ana ekrandaki Güncelle düğmesine bas", v)); } view.invalidate(); }
             public void say(String t) { view.toast(t); }
-            public void busy(boolean on) { home.updating = on; view.invalidate(); }
+            public void busy(boolean on) { home.updating = on; if (!on && tvUi != null && view.stack.contains(tvUi)) tvUi.set(tvItems()); view.invalidate(); }
         });
         registerReceiver(installed, new android.content.IntentFilter(Updater.ACTION));
         final File old = new File(getFilesDir(), "logos"); if (old.exists()) new Thread(new Runnable() { public void run() { File[] l = old.listFiles(); if (l != null) for (File f : l) f.delete(); old.delete(); } }).start(); // eski surumlerin logo dosyalari
@@ -636,6 +636,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         List<Site> l = new ArrayList<Site>();
         for (String[] t : TV) if (new Intent(t[0]).resolveActivity(getPackageManager()) != null) l.add(new Site(t[1], t[0], t[2] == null ? space() : t[2], 0));
         l.add(new Site("TV açılınca aç", "boot", store.on("boot", false) ? "Açık: TV açılınca Perde TV başlar" : "Kapalı: TV açılınca Perde TV başlasın", 0));
+        l.add(new Site("TV listesinde göster", "tile", Updater.hasShortcut(this) ? "Ekli: Perde TV uygulama listesinde" : "Uygulama listesinde yoksa ekle", 0));
         l.add(new Site("Açılış ekranı", "home", isLauncher() ? "Perde TV: açık. Kapatmak için seç" : "Home tuşu Perde TV'yi açsın", 0));
         return l;
     }
@@ -645,6 +646,7 @@ public final class MainActivity extends Activity implements Screen.Host {
     }
     private void tvSet(String a) {
         if (a.equals("boot")) { boolean b = store.flip("boot", false); tvUi.set(tvItems()); view.toast(b ? "TV açılınca Perde TV başlayacak" : "Açılışta başlatma kapatıldı"); return; }
+        if (a.equals("tile")) { if (Updater.hasShortcut(this)) view.toast("Perde TV zaten listede"); else if (updater != null) updater.installShortcut(); return; }
         if (!a.equals("home")) { start(new Intent(a)); return; }
         boolean on = !isLauncher();
         getPackageManager().setComponentEnabledSetting(alias(), on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
@@ -725,7 +727,7 @@ public final class MainActivity extends Activity implements Screen.Host {
         // bulunamadi: kullanici bir kez secer. Adi TV'yi cagristiranlar ustte.
         final PackageManager pm = getPackageManager(); List<MenuScreen.Item> top = new ArrayList<MenuScreen.Item>(), rest = new ArrayList<MenuScreen.Item>();
         for (android.content.pm.ApplicationInfo a : pm.getInstalledApplications(0)) {
-            if (a.packageName.equals(getPackageName()) || launcher(a.packageName) == null) continue;
+            if (a.packageName.equals(getPackageName()) || a.packageName.equals(Updater.TILE) || launcher(a.packageName) == null) continue;
             String n = String.valueOf(pm.getApplicationLabel(a)); boolean sys = (a.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
             String q = (n + " " + a.packageName).toLowerCase(Locale.ROOT); (sys && (q.contains("tv") || q.contains("dvb") || q.contains("source") || q.contains("kaynak")) ? top : rest).add(it(a.packageName, n, null));
         }
@@ -1231,7 +1233,7 @@ public final class MainActivity extends Activity implements Screen.Host {
     @Override protected void onResume() {
         super.onResume(); paused = false; registerReceiver(netWatch, new android.content.IntentFilter(android.net.ConnectivityManager.CONNECTIVITY_ACTION)); if (webMode) keepOn(true); if (live && leftAt > 0 && SystemClock.uptimeMillis() - leftAt > 5000) { leftAt = 0; ui.post(new Runnable() { public void run() { if (live) tune(liveIdx, false); } }); } if (store.on("phone", false)) startServer(); if (web != null && webMode && player == null) web.onResume();
         if (view.stack.contains(home)) { ui.removeCallbacks(tick); tick.run(); }
-        if (updater != null) updater.check();
+        if (updater != null) updater.check(); if (tvUi != null && view.stack.contains(tvUi)) tvUi.set(tvItems());
     }
     private List<MenuScreen.Item> siteItems(Site st) {
         List<MenuScreen.Item> l = new ArrayList<MenuScreen.Item>(); l.add(it("no", "Vazgeç", null));
